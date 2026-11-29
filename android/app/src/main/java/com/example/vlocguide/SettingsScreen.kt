@@ -64,6 +64,16 @@ fun SettingsScreen(appVm: AppViewModel, onBack: () -> Unit, onSaved: () -> Unit)
             }
             Spacer(Modifier.height(16.dp))
 
+            Text("建图", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            ChoiceRow(
+                "建图画面比例",
+                s.captureAspect,
+                "建图与指导统一；指导会自动读取地图比例",
+            ) {
+                s = s.copy(captureAspect = if (s.captureAspect == "4:3") "16:9" else "4:3")
+            }
+            Spacer(Modifier.height(16.dp))
+
             Text("引导", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             SwitchRow("指导时叠加参考画面", s.ghostEnabled) { s = s.copy(ghostEnabled = it) }
             ChoiceRow("特征图长边", s.maxSide.toString(), "只影响查询侧，不影响地图") {

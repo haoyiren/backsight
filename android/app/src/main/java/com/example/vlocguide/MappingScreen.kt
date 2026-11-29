@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,8 +92,11 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
     val hasPermission = ContextCompat.checkSelfPermission(
         context, android.Manifest.permission.CAMERA
     ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    val settings by appVm.settings.collectAsState()
+    val captureAspect = if (settings.captureAspect == "16:9") "16:9" else "4:3"
+    val captureRatio = if (captureAspect == "16:9") 16f / 9f else 4f / 3f
 
-    DisposableEffect(lifecycleOwner, hasPermission) {
+    DisposableEffect(lifecycleOwner, hasPermission, captureAspect) {
         var provider: ProcessCameraProvider? = null
         val executor = Executors.newSingleThreadExecutor()
         var displayManager: DisplayManager? = null
@@ -101,11 +105,17 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
             val future = ProcessCameraProvider.getInstance(context)
             future.addListener({
                 provider = future.get()
+                val strategy = if (captureAspect == "16:9") {
+                    AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY
+                } else {
+                    AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY
+                }
+                val targetSize = if (captureAspect == "16:9") Size(1920, 1080) else Size(1920, 1440)
                 val resolutionSelector = ResolutionSelector.Builder()
-                    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
+                    .setAspectRatioStrategy(strategy)
                     .setResolutionStrategy(
                         ResolutionStrategy(
-                            Size(1920, 1080),
+                            targetSize,
                             ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER,
                         )
                     )
@@ -173,9 +183,9 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val landscape = maxWidth > maxHeight
             val mod = if (landscape) {
-                Modifier.fillMaxHeight().aspectRatio(16f / 9f)
+                Modifier.fillMaxHeight().aspectRatio(captureRatio)
             } else {
-                Modifier.fillMaxWidth().aspectRatio(9f / 16f)
+                Modifier.fillMaxWidth().aspectRatio(1f / captureRatio)
             }
             Box(mod) {
                 if (hasPermission) {
@@ -204,6 +214,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
             if (controller.stage == MStage.RECORDING) {
                 Text("已录 ${controller.frameCount} 帧 · ${controller.elapsedSec}s", color = Mint, fontSize = 14.sp)
             }
+            Text("画幅 ${captureAspect}", color = TechText, fontSize = 11.sp)
             controller.error?.let { Text(it, color = Danger, fontSize = 12.sp) }
             controller.resultCase?.let { Text("案例: ${it.name}", color = Mint, fontSize = 12.sp) }
         }

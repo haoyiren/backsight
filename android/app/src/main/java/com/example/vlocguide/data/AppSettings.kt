@@ -7,6 +7,7 @@ data class AppSettings(
     var serverUrl: String = "http://127.0.0.1:6666",
     var gatewayUrl: String = "https://cloud-agent-composition-pre.vivo.com.cn",
     var ghostEnabled: Boolean = true,
+    var captureAspect: String = "4:3",
     var maxSide: Int = 640,
     var maxKeypoints: Int = 0,
     var threads: Int = 4,
@@ -32,6 +33,7 @@ data class AppSettings(
                     "https://cloud-agent-composition-pre.vivo.com.cn"
                 ) ?: "https://cloud-agent-composition-pre.vivo.com.cn",
                 ghostEnabled = p.getBoolean("ghostEnabled", true),
+                captureAspect = p.getString("captureAspect", "4:3") ?: "4:3",
                 maxSide = p.getInt("maxSide", 640),
                 maxKeypoints = p.getInt("maxKeypoints", 0),
                 threads = p.getInt("threads", 4),
@@ -52,6 +54,7 @@ data class AppSettings(
                 .putString("serverUrl", s.serverUrl)
                 .putString("gatewayUrl", s.gatewayUrl)
                 .putBoolean("ghostEnabled", s.ghostEnabled)
+                .putString("captureAspect", s.captureAspect)
                 .putInt("maxSide", s.maxSide)
                 .putInt("maxKeypoints", s.maxKeypoints)
                 .putInt("threads", s.threads)
