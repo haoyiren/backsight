@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -175,7 +176,9 @@ private fun GuideScreen(
     vm: GuideViewModel,
 ) {
     val context = LocalContext.current
-    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val config = LocalConfiguration.current
+    val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val hudWidth = (config.smallestScreenWidthDp - 32).coerceAtLeast(280).coerceAtMost(520).dp
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
         PreviewView(context).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
@@ -337,13 +340,11 @@ private fun GuideScreen(
         val infoModifier = if (landscape) {
             Modifier.align(Alignment.CenterStart)
                 .padding(16.dp)
-                .widthIn(max = 380.dp)
-                .fillMaxWidth(0.5f)
+                .width(hudWidth)
         } else {
             Modifier.align(Alignment.TopCenter)
                 .padding(top = 64.dp, start = 16.dp, end = 16.dp)
-                .widthIn(max = 520.dp)
-                .fillMaxWidth(0.94f)
+                .width(hudWidth)
         }
         Column(infoModifier, horizontalAlignment = Alignment.CenterHorizontally) {
             InfoPanel(state)

@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -99,7 +100,9 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         context, android.Manifest.permission.CAMERA
     ) == android.content.pm.PackageManager.PERMISSION_GRANTED
     val settings by appVm.settings.collectAsState()
-    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val config = LocalConfiguration.current
+    val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val hudWidth = (config.smallestScreenWidthDp - 32).coerceAtLeast(280).coerceAtMost(520).dp
     val captureAspect = if (settings.captureAspect == "16:9") "16:9" else "4:3"
     val captureRatio = if (captureAspect == "16:9") 16f / 9f else 4f / 3f
     val canChangeAspect = controller.stage == MStage.REF || controller.stage == MStage.READY
@@ -225,13 +228,11 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         val infoModifier = if (landscape) {
             Modifier.align(Alignment.CenterStart)
                 .padding(16.dp)
-                .widthIn(max = 380.dp)
-                .fillMaxWidth(0.5f)
+                .width(hudWidth)
         } else {
             Modifier.align(Alignment.TopCenter)
                 .padding(start = 16.dp, top = 64.dp, end = 16.dp)
-                .widthIn(max = 520.dp)
-                .fillMaxWidth(0.94f)
+                .width(hudWidth)
         }
         Column(
             infoModifier
