@@ -1,0 +1,112 @@
+# Default configuration for vloc (PC mapping + localization).
+# Relative paths are resolved against the project root (VLOC_HOME).
+
+paths:
+  xfeat_weights: models/xfeat.pt
+  lighterglue_weights: models/xfeat-lighterglue.pt
+  xfeat_onnx: models/xfeat.onnx
+  third_party: third_party/accelerated_features
+
+capture:
+  build_width: 1920
+  build_height: 1080
+  guide_width: 1280
+  guide_height: 720
+  frame_interval_ms: 200
+  max_duration_s: 120
+  min_frames: 20
+  server_min_frames: 10
+  jpeg_quality_build: 90
+  jpeg_quality_reference: 95
+
+frame_selection:
+  sharpness_width: 480
+  window: 15
+  keep_ratio: 0.35
+  max_frames: 180
+
+xfeat:
+  backend: torch          # torch on PC, onnx for phone-parity validation
+  device: cuda
+  long_side: 640
+  max_keypoints_map: 2048
+  max_keypoints_query: 1024
+  detection_threshold: 0.05
+  nms_kernel: 5
+  border: 4
+  descriptor_dim: 64
+  require_divisible_by: 32
+
+retrieval:
+  enabled: true
+  model: resnet50
+  gem_p: 3.0
+  input_long_side: 512
+  frame_topk: 10
+  sequential_window: 6
+  reference_topk: 25
+  exhaustive_threshold: 12
+  device: cuda
+
+matching:
+  backend: lighterglue    # lighterglue | cosine
+  device: cuda
+  min_cosine: 0.70
+  ratio: 0.90
+  min_matches: 15
+
+sfm:
+  camera_model: SIMPLE_RADIAL
+  min_registered_images: 5
+  num_threads: 12
+  skip_geometric_verification: false
+
+map:
+  min_track_length: 2
+  max_reproj_error: 4.0
+  max_points: 40000
+  descriptor_dim: 64
+  descriptor_dtype: float16
+  reference_long_side: 1080
+  reference_jpeg_quality: 90
+  reference_portrait: false
+
+relocalization:
+  aspect_tol: 0.01
+  min_keypoints: 20
+  min_cosine: 0.70
+  ratio: 0.90
+  ransac_reproj_px: 6.0
+  ransac_iterations: 1000
+  ransac_confidence: 0.999
+  min_inliers: 30
+  refine_reproj_px: 6.0
+  refine_min_inliers: 30
+  px_scale_base: 1280.0
+
+tracking:
+  ransac_reproj_px: 4.0
+  ransac_iterations: 100
+  ransac_confidence: 0.99
+  min_inliers: 25
+  min_seed_inliers: 25
+  kl_x21: 21
+  kl_pyr_levels: 3
+  kl_term_eps: 0.01
+  kl_term_count: 30
+  fb_check_px: 1.0
+  degrade_inliers: 50
+  force_reloc_every: 10
+  ema_old: 0.7
+  max_translation: 0.5
+  max_rotation_deg: 30.0
+
+guidance:
+  pos_tol: 0.08
+  ang_tol_deg: 5.0
+  arrive_dist: 0.12
+  priority_translation: 0.15
+  max_tips: 2
+  lost_tolerance: 3
+  arrive_debounce: 3
+  draw_reference_quad: true

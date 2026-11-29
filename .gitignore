@@ -1,0 +1,60 @@
+# Python / tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.venv/
+venv/
+
+# Build outputs / Android
+build/
+dist/
+outputs/
+captures/
+*.apk
+*.aab
+*.hprof
+*.jks
+*.keystore
+.gradle/
+.kotlin/
+local.properties
+.idea/
+*.iml
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Generated data (inputs/outputs are local, not source)
+data/raw/*
+data/runs/*
+data/maps/*
+data/server/
+!data/raw/.gitkeep
+!data/runs/.gitkeep
+!data/maps/.gitkeep
+
+# Model weights (fetch/export; see models/README.md)
+models/*.pt
+models/*.onnx
+
+# Binary / generated artefacts
+*.db
+*.h5
+*.bin
+*.log
+*.part
+*.tmp
+!android/app/src/main/assets/demo_map.bin
+
+# Test scratch
+test_data/*
+!test_data/.gitkeep

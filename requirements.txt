@@ -1,0 +1,18 @@
+numpy>=1.24
+opencv-python>=4.8
+Pillow>=10.0
+PyYAML>=6.0
+tqdm>=4.60
+scipy>=1.10
+h5py>=3.8
+onnx>=1.14
+onnxruntime>=1.16
+pycolmap>=3.13
+torch>=2.0
+torchvision>=0.15
+kornia==0.7.2
+hloc @ git+https://github.com/cvg/Hierarchical-Localization.git
+pytest>=8.0
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9

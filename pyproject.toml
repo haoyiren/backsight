@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vloc"
+version = "0.1.0"
+description = "Visual localization: offline SfM mapping and online relocalization"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "numpy>=1.24",
+  "opencv-python>=4.8",
+  "Pillow>=10.0",
+  "PyYAML>=6.0",
+  "tqdm>=4.60",
+  "scipy>=1.10",
+  "h5py>=3.8",
+  "onnx>=1.14",
+  "onnxruntime>=1.16",
+  "pycolmap>=3.13",
+  "torch>=2.0",
+  "torchvision>=0.15",
+  "kornia==0.7.2",
+  "hloc @ git+https://github.com/cvg/Hierarchical-Localization.git",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+vloc = "vloc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vloc = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
