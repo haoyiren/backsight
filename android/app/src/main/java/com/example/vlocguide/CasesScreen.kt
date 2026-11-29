@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -155,6 +156,7 @@ fun CasesScreen(
                             onRefresh = { appVm.refresh(if (nearby) "nearby" else "all") },
                             serverOk = serverOk,
                             message = message,
+                            modifier = Modifier.statusBarsPadding(),
                         )
                         CasesList(
                             filtered = filtered,
@@ -346,8 +348,9 @@ private fun CasesFilters(
     onRefresh: () -> Unit,
     serverOk: Boolean,
     message: String,
+    modifier: Modifier = Modifier,
 ) {
-    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+    Column(modifier.fillMaxWidth().padding(top = 4.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
