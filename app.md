@@ -97,13 +97,14 @@ Home ─┬─ Mapping ── DONE → Cases
 | DONE / ERROR | 上传完成 / 出错了 | 再建一个 / 查看案例 / 重新开始 |
 
 ### 5.3 Cases（`CasesScreen.kt`）
-- 三 Tab：`我的素材 / 已下载 / 素材库`（选中黄字 + 黄下划线；默认 index=2）。
+- 四 Tab：`我的素材 / 已下载 / 素材库 / 下载历史`（选中黄字 + 黄下划线；默认 index=2）。
 - 竖屏：TopBar（返回 + 昵称）+ TabRow + 状态条 + 列表。
 - 横屏：左**竖栏 184dp**（返回+标题 20sp / 昵称 / 三个纵向 Tab，选中黄字加粗 + 黄 16% 底圆角 8dp）；右侧内容区；1dp `#2C2C2E` 分隔；整页 `safeDrawing`。
 - 列表头：[全部] [附近 500m] chips + 刷新 ⟳ + 当前坐标 `lat, lon ±30m`（灰 12sp）。
 - `CaseRow`：horiz 12dp；缩略图 **72dp** 圆角 8dp；文字区 `weight(1f)`；右侧操作列。
-- **窄屏必须单行**：文字全部 `maxLines=1 + ellipsis`；「我的素材」的可见性/重命名/删除用 `CompactIcon`（30dp 触摸区 / 18dp 图标 / 圆角 8dp）**竖排**，只占 30dp 宽，否则 360dp 宽下三行全被折行。
+- 操作规则：**我的素材只显示「下载」**；**已下载显示「指导」+「删除」**（删除只清本机 map/ref/info）；**素材库显示下载/指导**；**下载历史**读取 `/api/downloads` 并合并本地 `download_history.json`，可再次下载或直接指导。
 - 昵称修改用居中 `AlertDialog`（标题「修改昵称」）。
+- 下载历史行：名称、owner、时间；本地已下载显示「指导」，否则显示「下载」；案例已从服务器移除时显示「案例已失效」。
 
 ### 5.4 Guide（`GuideScreen.kt`）——核心页
 - 竖屏：TopBar；InfoPanel（引导语 22sp 粗 + 接近度进度条 + 技术行 11sp）；中心预览 + Overlay；`BottomStart` 参考缩略图 84dp（点开 1.6×）、`BottomCenter` 快门 76dp（到达 84dp+Mint 边）、`BottomEnd` 重置 28dp；Toast `bottom 128dp`。

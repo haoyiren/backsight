@@ -34,9 +34,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _thumbRev = MutableStateFlow(0)
     val thumbRev: StateFlow<Int> = _thumbRev.asStateFlow()
 
+    private val _history = MutableStateFlow<List<DownloadRecord>>(emptyList())
+    val history: StateFlow<List<DownloadRecord>> = _history.asStateFlow()
+
     init {
         repo.seedDemo()
         _cases.value = repo.listLocal()
+        _history.value = repo.localHistory()
         refresh("all")
     }
 
@@ -88,6 +92,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun refreshHistory() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val local = repo.localHistory()
+            withContext(Dispatchers.Main) { _history.value = local }
+            val s = ensureToken(AppSettings.load(getApplication()))
+            val remote = runCatching {
+                CaseApi(s.serverUrl, s.token).downloads()
+            }.onFailure { Log.w("VlocGuide", "downloads failed", it) }.getOrDefault(emptyList())
+            val merged = LinkedHashMap<String, DownloadRecord>()
+            for (r in remote) merged[r.id] = r
+            for (r in local) merged.putIfAbsent(r.id, r)
+            withContext(Dispatchers.Main) {
+                _history.value = merged.values.toList().take(500)
+            }
+        }
+    }
+
     fun updateLocation(context: Context) {
         LocationHelper.requestCurrent(context) { lat, lon ->
             Log.i("VlocGuide", "location=$lat,$lon")
@@ -114,8 +135,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val s = ensureToken(_settings.value)
             val ok = runCatching {
                 val downloaded = repo.download(CaseApi(s.serverUrl, s.token), s.token, c)
+                repo.recordDownload(downloaded)
                 withContext(Dispatchers.Main) {
                     _cases.value = repo.mergeRemote(_cases.value)
+                    _history.value = repo.localHistory()
                 }
                 downloaded
             }.isSuccess
@@ -128,8 +151,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteLocal(c: Case) {
         repo.delete(c)
-        _cases.value = repo.listLocal()
+        _cases.value = repo.mergeRemote(_cases.value)
         _message.value = "已删除本地案例"
+        refresh("all")
     }
 
     fun rename(c: Case, name: String) {

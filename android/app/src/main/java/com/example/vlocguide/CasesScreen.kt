@@ -49,6 +49,7 @@ import com.example.vlocguide.data.AppSettings
 import com.example.vlocguide.data.AppViewModel
 import com.example.vlocguide.data.Case
 import com.example.vlocguide.data.CaseRepository
+import com.example.vlocguide.data.DownloadRecord
 import com.example.vlocguide.data.LocationHelper
 import com.example.vlocguide.ui.Accent
 import com.example.vlocguide.ui.Card
@@ -68,22 +69,22 @@ fun CasesScreen(
     val serverOk by appVm.serverOk.collectAsState()
     val message by appVm.message.collectAsState()
     val thumbRev by appVm.thumbRev.collectAsState()
+    val history by appVm.history.collectAsState()
     val context = LocalContext.current
     val repo = remember { CaseRepository(context) }
     var tab by remember { mutableIntStateOf(2) }
     var nearby by remember { mutableStateOf(false) }
     var downloading by remember { mutableStateOf<String?>(null) }
-    var renameCase by remember { mutableStateOf<Case?>(null) }
     var deleteCase by remember { mutableStateOf<Case?>(null) }
     var nicknameDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(tab, nearby) {
-        val scope = when {
-            nearby -> "nearby"
-            tab == 0 -> "mine"
-            else -> "all"
+        when {
+            tab == 3 -> appVm.refreshHistory()
+            nearby -> appVm.refresh("nearby")
+            tab == 0 -> appVm.refresh("mine")
+            else -> appVm.refresh("all")
         }
-        appVm.refresh(scope)
     }
 
     val filtered = when (tab) {
@@ -109,27 +110,38 @@ fun CasesScreen(
                 )
                 Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0xFF222222)))
                 Column(Modifier.weight(1f).fillMaxHeight()) {
-                    CasesFilters(
-                        nearby = nearby,
-                        onNearby = { nearby = it },
-                        settings = settings,
-                        onRefresh = { appVm.refresh(if (nearby) "nearby" else "all") },
-                        serverOk = serverOk,
-                        message = message,
-                    )
-                    CasesList(
-                        filtered = filtered,
-                        repo = repo,
-                        downloading = downloading,
-                        thumbRev = thumbRev,
-                        tab = tab,
-                        onOpen = onOpenCase,
-                        onDownloadStart = { downloading = it },
-                        onDownloadDone = { downloading = null },
-                        appVm = appVm,
-                        onRename = { renameCase = it },
-                        onDelete = { deleteCase = it },
-                    )
+                    if (tab == 3) {
+                        HistoryHeader(history.size, onRefresh = { appVm.refreshHistory() })
+                        HistoryList(
+                            history = history,
+                            appVm = appVm,
+                            downloading = downloading,
+                            onOpen = onOpenCase,
+                            onDownloadStart = { downloading = it },
+                            onDownloadDone = { downloading = null },
+                        )
+                    } else {
+                        CasesFilters(
+                            nearby = nearby,
+                            onNearby = { nearby = it },
+                            settings = settings,
+                            onRefresh = { appVm.refresh(if (nearby) "nearby" else "all") },
+                            serverOk = serverOk,
+                            message = message,
+                        )
+                        CasesList(
+                            filtered = filtered,
+                            repo = repo,
+                            downloading = downloading,
+                            thumbRev = thumbRev,
+                            tab = tab,
+                            onOpen = onOpenCase,
+                            onDownloadStart = { downloading = it },
+                            onDownloadDone = { downloading = null },
+                            appVm = appVm,
+                            onDelete = { deleteCase = it },
+                        )
+                    }
                 }
             }
         } else {
@@ -149,27 +161,38 @@ fun CasesScreen(
                     }
                 }
                 CasesTabs(tab) { tab = it }
-                CasesFilters(
-                    nearby = nearby,
-                    onNearby = { nearby = it },
-                    settings = settings,
-                    onRefresh = { appVm.refresh(if (nearby) "nearby" else "all") },
-                    serverOk = serverOk,
-                    message = message,
-                )
-                CasesList(
-                    filtered = filtered,
-                    repo = repo,
-                    downloading = downloading,
-                    thumbRev = thumbRev,
-                    tab = tab,
-                    onOpen = onOpenCase,
-                    onDownloadStart = { downloading = it },
-                    onDownloadDone = { downloading = null },
-                    appVm = appVm,
-                    onRename = { renameCase = it },
-                    onDelete = { deleteCase = it },
-                )
+                if (tab == 3) {
+                    HistoryHeader(history.size, onRefresh = { appVm.refreshHistory() })
+                    HistoryList(
+                        history = history,
+                        appVm = appVm,
+                        downloading = downloading,
+                        onOpen = onOpenCase,
+                        onDownloadStart = { downloading = it },
+                        onDownloadDone = { downloading = null },
+                    )
+                } else {
+                    CasesFilters(
+                        nearby = nearby,
+                        onNearby = { nearby = it },
+                        settings = settings,
+                        onRefresh = { appVm.refresh(if (nearby) "nearby" else "all") },
+                        serverOk = serverOk,
+                        message = message,
+                    )
+                    CasesList(
+                        filtered = filtered,
+                        repo = repo,
+                        downloading = downloading,
+                        thumbRev = thumbRev,
+                        tab = tab,
+                        onOpen = onOpenCase,
+                        onDownloadStart = { downloading = it },
+                        onDownloadDone = { downloading = null },
+                        appVm = appVm,
+                        onDelete = { deleteCase = it },
+                    )
+                }
             }
         }
     }
@@ -189,21 +212,6 @@ fun CasesScreen(
                 }) { Text("保存") }
             },
             dismissButton = { TextButton(onClick = { nicknameDialog = false }) { Text("取消") } },
-        )
-    }
-    renameCase?.let { c ->
-        var name by remember(c.id) { mutableStateOf(c.name) }
-        AlertDialog(
-            onDismissRequest = { renameCase = null },
-            title = { Text("重命名案例") },
-            text = { OutlinedTextField(value = name, onValueChange = { if (it.length <= 40) name = it }) },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (name.isNotBlank()) appVm.rename(c, name.trim())
-                    renameCase = null
-                }) { Text("保存") }
-            },
-            dismissButton = { TextButton(onClick = { renameCase = null }) { Text("取消") } },
         )
     }
     deleteCase?.let { c ->
@@ -247,7 +255,7 @@ private fun CasesSideRail(
             }
         }
         Spacer(Modifier.height(12.dp))
-        listOf("我的素材", "已下载", "素材库").forEachIndexed { i, title ->
+        listOf("我的素材", "已下载", "素材库", "下载历史").forEachIndexed { i, title ->
             Column(
                 Modifier.fillMaxWidth().clickable { onTab(i) }.padding(vertical = 8.dp),
             ) {
@@ -268,7 +276,7 @@ private fun CasesSideRail(
 @Composable
 private fun CasesTabs(tab: Int, onTab: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        listOf("我的素材", "已下载", "素材库").forEachIndexed { i, title ->
+        listOf("我的素材", "已下载", "素材库", "下载历史").forEachIndexed { i, title ->
             Column(
                 Modifier.clickable { onTab(i) }.padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -326,7 +334,6 @@ private fun CasesList(
     onDownloadStart: (String) -> Unit,
     onDownloadDone: () -> Unit,
     appVm: AppViewModel,
-    onRename: (Case) -> Unit,
     onDelete: (Case) -> Unit,
 ) {
     LazyColumn(
@@ -339,15 +346,89 @@ private fun CasesList(
                 repo = repo,
                 downloading = downloading == c.id,
                 thumbRev = thumbRev,
-                showMineActions = tab == 0,
+                tab = tab,
                 onOpen = { onOpen(c.id) },
                 onDownload = {
                     onDownloadStart(c.id)
                     appVm.download(c) { onDownloadDone() }
                 },
-                onRename = { onRename(c) },
                 onDelete = { onDelete(c) },
             )
+        }
+    }
+}
+
+@Composable
+private fun HistoryHeader(count: Int, onRefresh: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column {
+            Text("下载历史", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("$count 条 · 服务端 + 本地记录", color = TechText, fontSize = 11.sp)
+        }
+        Spacer(Modifier.weight(1f))
+        TextButton(onClick = onRefresh) { Text("⟳", color = Accent, fontSize = 18.sp) }
+    }
+}
+
+@Composable
+private fun HistoryList(
+    history: List<DownloadRecord>,
+    appVm: AppViewModel,
+    downloading: String?,
+    onOpen: (String) -> Unit,
+    onDownloadStart: (String) -> Unit,
+    onDownloadDone: () -> Unit,
+) {
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (history.isEmpty()) {
+            item {
+                Text(
+                    "暂无下载历史",
+                    color = TechText,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
+        }
+        items(history, key = { it.id }) { h ->
+            val c = appVm.caseById(h.id)
+            Row(
+                Modifier.fillMaxWidth().background(Card, RoundedCornerShape(12.dp)).padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(h.name.ifBlank { h.id }, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(
+                        "${h.owner.ifBlank { "未知" }} · ${h.time.replace("T", " ").take(16)}",
+                        color = TechText, fontSize = 11.sp, maxLines = 1,
+                    )
+                }
+                when {
+                    downloading == h.id -> CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp), color = Accent, strokeWidth = 2.dp,
+                    )
+                    c?.downloaded == true -> Button(
+                        onClick = { onOpen(h.id) },
+                        colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    ) { Text("指导", fontSize = 12.sp) }
+                    c != null -> Button(
+                        onClick = {
+                            onDownloadStart(h.id)
+                            appVm.download(c) { onDownloadDone() }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Card, contentColor = Mint),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    ) { Text("下载", fontSize = 12.sp) }
+                    else -> Text("案例已失效", color = TechText, fontSize = 11.sp)
+                }
+            }
         }
     }
 }
@@ -371,10 +452,9 @@ private fun CaseRow(
     repo: CaseRepository,
     downloading: Boolean,
     thumbRev: Int,
-    showMineActions: Boolean,
+    tab: Int,
     onOpen: () -> Unit,
     onDownload: () -> Unit,
-    onRename: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val thumb = remember(c.id, c.downloaded, thumbRev) {
@@ -414,26 +494,32 @@ private fun CaseRow(
             )
             if (c.width > 0) Text("${c.width}×${c.height}", color = TechText, fontSize = 10.sp)
         }
-        if (showMineActions) {
-            Column {
-                TextButton(onClick = onRename) { Text("改名", color = SubText, fontSize = 12.sp) }
-                TextButton(onClick = onDelete) { Text("删除", color = Color(0xFFFF8A80), fontSize = 12.sp) }
+        Column(horizontalAlignment = Alignment.End) {
+            if (tab == 1) {
+                TextButton(onClick = onDelete) {
+                    Text("删除", color = Color(0xFFFF8A80), fontSize = 12.sp)
+                }
             }
-        }
-        when {
-            downloading -> CircularProgressIndicator(
-                modifier = Modifier.size(24.dp), color = Accent, strokeWidth = 2.dp,
-            )
-            c.downloaded -> Button(
-                onClick = onOpen,
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-            ) { Text("指导", fontSize = 12.sp) }
-            else -> Button(
-                onClick = onDownload,
-                colors = ButtonDefaults.buttonColors(containerColor = Card, contentColor = Mint),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-            ) { Text("下载", fontSize = 12.sp) }
+            when {
+                downloading -> CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp), color = Accent, strokeWidth = 2.dp,
+                )
+                tab == 0 -> Button(
+                    onClick = onDownload,
+                    colors = ButtonDefaults.buttonColors(containerColor = Card, contentColor = Mint),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                ) { Text("下载", fontSize = 12.sp) }
+                c.downloaded -> Button(
+                    onClick = onOpen,
+                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                ) { Text("指导", fontSize = 12.sp) }
+                else -> Button(
+                    onClick = onDownload,
+                    colors = ButtonDefaults.buttonColors(containerColor = Card, contentColor = Mint),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                ) { Text("下载", fontSize = 12.sp) }
+            }
         }
     }
 }

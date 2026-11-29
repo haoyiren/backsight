@@ -87,6 +87,17 @@ class CaseApi(private val baseUrl: String, private val token: String) {
         }.getOrDefault(false)
     }
 
+    fun downloads(): List<DownloadRecord> {
+        val req = auth(Request.Builder().url(url("/api/downloads"))).get().build()
+        return runCatching {
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return@use emptyList()
+                val arr = JSONArray(resp.body!!.string())
+                (0 until arr.length()).map { DownloadRecord.fromJson(arr.getJSONObject(it)) }
+            }
+        }.getOrDefault(emptyList())
+    }
+
     fun markDownload(id: String): Boolean {
         val req = auth(
             Request.Builder().url(url("/api/cases/$id/download"))

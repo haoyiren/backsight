@@ -3,9 +3,13 @@ package com.example.vlocguide.data
 import android.content.Context
 import android.graphics.Bitmap
 import com.example.vlocguide.vloc.MapData
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class CaseRepository(private val context: Context) {
     private val casesDir: File get() = File(context.filesDir, "cases").apply { mkdirs() }
@@ -119,6 +123,29 @@ class CaseRepository(private val context: Context) {
 
     fun delete(c: Case) {
         caseDir(c.id).deleteRecursively()
+    }
+
+    private fun historyFile(): File = File(context.filesDir, "download_history.json")
+
+    fun localHistory(): List<DownloadRecord> {
+        val f = historyFile()
+        if (!f.exists()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(f.readText())
+            (0 until arr.length()).mapNotNull { i ->
+                runCatching { DownloadRecord.fromJson(arr.getJSONObject(i)) }.getOrNull()
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun recordDownload(c: Case) {
+        val now = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())
+        val all = localHistory().toMutableList()
+        all.removeAll { it.id == c.id }
+        all.add(0, DownloadRecord(c.id, c.name, now, c.owner))
+        val arr = JSONArray()
+        all.take(500).forEach { arr.put(it.toJson()) }
+        runCatching { historyFile().writeText(arr.toString()) }
     }
 
     fun updateInfo(c: Case) {
