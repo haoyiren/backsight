@@ -78,6 +78,8 @@ import com.example.vlocguide.camera.FrameConverter
 import com.example.vlocguide.data.AppViewModel
 import com.example.vlocguide.data.CaseRepository
 import com.example.vlocguide.ui.Accent
+import com.example.vlocguide.ui.OnAccent
+import com.example.vlocguide.ui.Bg
 import com.example.vlocguide.ui.Card
 import com.example.vlocguide.ui.Danger
 import com.example.vlocguide.ui.Mint
@@ -106,7 +108,7 @@ fun GuideRoute(
     val mapFile = remember(caseId) { repo.mapFile(caseId) }
     if (caseId != "demo" && !mapFile.exists()) {
         Column(
-            Modifier.fillMaxSize().background(Color.Black).padding(24.dp),
+            Modifier.fillMaxSize().background(Bg).padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -116,7 +118,7 @@ fun GuideRoute(
             Spacer(Modifier.height(16.dp))
             Button(
                 onClick = onBack,
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
             ) { Text("返回案例") }
         }
         return
@@ -284,7 +286,7 @@ private fun GuideScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier = Modifier.fillMaxSize().background(Bg)) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val availableAspect = maxWidth / maxHeight
             val boxMod = when {
@@ -321,17 +323,32 @@ private fun GuideScreen(
             }
         }
 
-        Column(
-            Modifier.align(Alignment.TopStart).padding(16.dp).widthIn(max = 380.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        Row(
+            Modifier.align(Alignment.TopStart).padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("← 返回", color = Accent) }
-                Text(state.mapName.ifBlank { "VLOC Guide" }, color = SubText, fontSize = 13.sp)
-            }
+            TextButton(onClick = onBack) { Text("← 返回", color = Accent) }
+            Text(state.mapName.ifBlank { "Backsight" }, color = SubText, fontSize = 13.sp)
+        }
+
+        Column(
+            Modifier.align(Alignment.TopCenter)
+                .padding(top = 64.dp, start = 16.dp, end = 16.dp)
+                .widthIn(max = 360.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             InfoPanel(state)
-            if (state.status.contains("横过来") || state.status.contains("竖起来")) {
-                Text(state.status, color = Accent, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+
+        if (orientationMismatch) {
+            Box(
+                Modifier.align(Alignment.Center)
+                    .padding(24.dp)
+                    .background(Panel, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 22.dp, vertical = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(state.status, color = Accent, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -358,7 +375,7 @@ private fun GuideScreen(
 @Composable
 private fun InfoPanel(state: GuideUiState) {
     Column(
-        Modifier.widthIn(max = 360.dp).background(Panel, RoundedCornerShape(12.dp)).padding(14.dp),
+        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(14.dp),
     ) {
         Text(
             state.status,
@@ -405,7 +422,7 @@ private fun Controls(state: GuideUiState, vm: GuideViewModel, modifier: Modifier
             onClick = { if (state.testMode) vm.setCameraMode() else vm.runTestImage() },
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (state.testMode) Card else Accent,
-                contentColor = if (state.testMode) Color.White else Color.Black,
+                contentColor = if (state.testMode) Color.White else OnAccent,
             ),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
         ) { Text(if (state.testMode) "回到相机" else "测试图", fontSize = 12.sp) }
@@ -423,7 +440,7 @@ private fun Shutter(state: GuideUiState, vm: GuideViewModel, modifier: Modifier 
         onClick = { vm.capturePhoto() },
         modifier = modifier.size(if (state.arrived) 84.dp else 76.dp),
         shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C1C1E), contentColor = color),
+        colors = ButtonDefaults.buttonColors(containerColor = Card, contentColor = color),
         border = androidx.compose.foundation.BorderStroke(4.dp, color),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
     ) {
@@ -473,7 +490,7 @@ private fun GuideOverlay(state: GuideUiState, modifier: Modifier = Modifier) {
 @Composable
 private fun LoadingOverlay() {
     Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xAA000000)),
+        modifier = Modifier.fillMaxSize().background(Bg.copy(alpha = 0.86f)),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -487,7 +504,7 @@ private fun LoadingOverlay() {
 @Composable
 private fun ErrorOverlay(message: String) {
     Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xDD000000)),
+        modifier = Modifier.fillMaxSize().background(Bg.copy(alpha = 0.92f)),
         contentAlignment = Alignment.Center,
     ) { Text(message, color = Danger, fontSize = 16.sp) }
 }

@@ -52,7 +52,13 @@ import com.example.vlocguide.data.CaseRepository
 import com.example.vlocguide.data.DownloadRecord
 import com.example.vlocguide.data.LocationHelper
 import com.example.vlocguide.ui.Accent
+import com.example.vlocguide.ui.Bg
 import com.example.vlocguide.ui.Card
+import com.example.vlocguide.ui.Warn
+import com.example.vlocguide.ui.OnAccent
+import com.example.vlocguide.ui.Line
+import com.example.vlocguide.ui.Danger
+import com.example.vlocguide.ui.BgElevated
 import com.example.vlocguide.ui.Mint
 import com.example.vlocguide.ui.SubText
 import com.example.vlocguide.ui.TechText
@@ -93,7 +99,7 @@ fun CasesScreen(
         else -> cases
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Bg)) {
         val landscape = maxWidth > maxHeight
         if (landscape) {
             Row(Modifier.fillMaxSize()) {
@@ -108,7 +114,7 @@ fun CasesScreen(
                     tab = tab,
                     onTab = { tab = it },
                 )
-                Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0xFF222222)))
+                Box(Modifier.width(1.dp).fillMaxHeight().background(Line))
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     if (tab == 3) {
                         HistoryHeader(history.size, onRefresh = { appVm.refreshHistory() })
@@ -227,7 +233,7 @@ fun CasesScreen(
                 TextButton(onClick = {
                     appVm.deleteLocal(c)
                     deleteCase = null
-                }) { Text("删除", color = Color(0xFFFF8A80)) }
+                }) { Text("删除", color = Danger) }
             },
             dismissButton = { TextButton(onClick = { deleteCase = null }) { Text("取消") } },
         )
@@ -320,7 +326,7 @@ private fun CasesFilters(
         if (!serverOk) {
             Text(
                 message.ifBlank { "服务器未连接，使用已下载案例" },
-                color = Color(0xFFFFB74D), fontSize = 12.sp,
+                color = Warn, fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
             )
         }
@@ -413,7 +419,7 @@ private fun HistoryList(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    Modifier.size(72.dp).background(Color(0xFF333333), RoundedCornerShape(8.dp)),
+                    Modifier.size(72.dp).background(BgElevated, RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (thumb != null) {
@@ -421,7 +427,7 @@ private fun HistoryList(
                             bitmap = thumb.asImageBitmap(),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize().background(Color.Black),
+                            modifier = Modifier.fillMaxSize().background(Bg),
                         )
                     } else {
                         Text(h.name.take(1), color = Accent, fontSize = 22.sp)
@@ -459,7 +465,7 @@ private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(
             containerColor = if (selected) Accent else Card,
-            contentColor = if (selected) Color.Black else Color.White,
+            contentColor = if (selected) OnAccent else Color.White,
         ),
         shape = RoundedCornerShape(50),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 4.dp),
@@ -485,7 +491,7 @@ private fun CaseRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(72.dp).background(Color(0xFF333333), RoundedCornerShape(8.dp)),
+            Modifier.size(72.dp).background(BgElevated, RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (thumb != null) {
@@ -493,7 +499,7 @@ private fun CaseRow(
                     bitmap = thumb.asImageBitmap(),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().background(Color.Black),
+                    modifier = Modifier.fillMaxSize().background(Bg),
                 )
             } else {
                 Text(c.name.take(1), color = Accent, fontSize = 22.sp)
@@ -517,7 +523,7 @@ private fun CaseRow(
         Column(horizontalAlignment = Alignment.End) {
             if (tab == 1) {
                 TextButton(onClick = onDelete) {
-                    Text("删除", color = Color(0xFFFF8A80), fontSize = 12.sp)
+                    Text("删除", color = Danger, fontSize = 12.sp)
                 }
             }
             when {
@@ -531,7 +537,7 @@ private fun CaseRow(
                 ) { Text("下载", fontSize = 12.sp) }
                 c.downloaded -> Button(
                     onClick = onOpen,
-                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 ) { Text("指导", fontSize = 12.sp) }
                 else -> Button(

@@ -67,9 +67,11 @@ import com.example.vlocguide.camera.FrameConverter
 import com.example.vlocguide.data.AppViewModel
 import com.example.vlocguide.data.Case
 import com.example.vlocguide.ui.Accent
+import com.example.vlocguide.ui.Bg
 import com.example.vlocguide.ui.Card
 import com.example.vlocguide.ui.Danger
 import com.example.vlocguide.ui.Mint
+import com.example.vlocguide.ui.OnAccent
 import com.example.vlocguide.ui.Panel
 import com.example.vlocguide.ui.SubText
 import com.example.vlocguide.ui.TechText
@@ -190,7 +192,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         }
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(Modifier.fillMaxSize().background(Bg)) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val landscape = maxWidth > maxHeight
             val mod = if (landscape) {
@@ -208,7 +210,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
                             bitmap = it.asImageBitmap(),
                             contentDescription = "ref",
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxSize().background(Color.Black),
+                            modifier = Modifier.fillMaxSize().background(Bg),
                         )
                     }
                 }
@@ -257,7 +259,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
                     TextButton(onClick = { controller.reset() }) { Text("重拍参考", color = SubText) }
                     Button(
                         onClick = { controller.upload(appVm) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                        colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                     ) { Text("上传建图") }
                 }
             }
@@ -268,7 +270,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         }
 
         if (controller.stage == MStage.UPLOADING) {
-            Box(Modifier.fillMaxSize().background(Color(0xAA000000)), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(Bg.copy(alpha = 0.86f)), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(color = Accent)
                     Spacer(Modifier.height(12.dp))
@@ -290,20 +292,20 @@ private fun MappingControls(controller: MappingController, appVm: AppViewModel, 
         when (controller.stage) {
             MStage.REF -> Button(
                 onClick = { controller.captureRef() },
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                 modifier = Modifier.height(56.dp),
             ) { Text("拍摄参考照") }
             MStage.READY -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TextButton(onClick = { controller.reset() }) { Text("重拍参考", color = SubText) }
                 Button(
                     onClick = { controller.startRecording() },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF3B30), contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
                     modifier = Modifier.height(56.dp),
                 ) { Text("开始录制") }
             }
             MStage.RECORDING -> Button(
                 onClick = { controller.stopRecording() },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF3B30), contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = Danger, contentColor = Color.White),
                 modifier = Modifier.height(64.dp),
             ) { Text("停止录制") }
             MStage.DONE -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -327,9 +329,9 @@ private fun AspectChip(text: String, selected: Boolean, enabled: Boolean, onClic
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
             containerColor = if (selected) Accent else Card,
-            contentColor = if (selected) Color.Black else Color.White,
+            contentColor = if (selected) OnAccent else Color.White,
             disabledContainerColor = if (selected) Accent.copy(alpha = 0.6f) else Card.copy(alpha = 0.6f),
-            disabledContentColor = if (selected) Color.Black.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.6f),
+            disabledContentColor = if (selected) OnAccent.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.6f),
         ),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 9.dp, vertical = 2.dp),
         modifier = Modifier.height(28.dp),

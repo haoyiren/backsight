@@ -27,8 +27,10 @@ import androidx.compose.ui.unit.sp
 import com.example.vlocguide.data.AppSettings
 import com.example.vlocguide.data.AppViewModel
 import com.example.vlocguide.ui.Accent
+import com.example.vlocguide.ui.Bg
 import com.example.vlocguide.ui.ChoiceRow
 import com.example.vlocguide.ui.Mint
+import com.example.vlocguide.ui.OnAccent
 import com.example.vlocguide.ui.SubText
 import com.example.vlocguide.ui.SwitchRow
 import com.example.vlocguide.ui.TechText
@@ -39,7 +41,7 @@ fun SettingsScreen(appVm: AppViewModel, onBack: () -> Unit, onSaved: () -> Unit)
     val message by appVm.message.collectAsState()
     var s by remember { mutableStateOf(AppSettings.load(appVm.getApplication())) }
 
-    Column(Modifier.fillMaxSize().background(Color.Black)) {
+    Column(Modifier.fillMaxSize().background(Bg)) {
         VlocTopBar("设置", onBack)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Text("网络", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -117,7 +119,7 @@ fun SettingsScreen(appVm: AppViewModel, onBack: () -> Unit, onSaved: () -> Unit)
                     onSaved()
                 },
                 modifier = Modifier.fillMaxWidth().height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
             ) { Text("保存并测试", fontWeight = FontWeight.Bold) }
             if (message.isNotBlank()) {
                 Text(message, color = if (message.contains("已连接") || message.contains("已保存")) Mint else SubText, fontSize = 12.sp)

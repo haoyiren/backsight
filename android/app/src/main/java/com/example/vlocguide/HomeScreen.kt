@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.vlocguide.data.AppViewModel
 import com.example.vlocguide.ui.Accent
+import com.example.vlocguide.ui.Bg
 import com.example.vlocguide.ui.BigButton
 import com.example.vlocguide.ui.StatusLine
 import com.example.vlocguide.ui.SubText
@@ -39,10 +40,10 @@ fun HomeScreen(
     onSettings: () -> Unit,
 ) {
     val serverOk by appVm.serverOk.collectAsState()
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Bg)) {
         val landscape = maxWidth > maxHeight
         TextButton(onClick = onSettings, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)) {
-            Text("⚙ 设置", color = SubText, fontSize = 14.sp)
+            Text("⚙ 设置", color = Accent, fontSize = 14.sp)
         }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -50,8 +51,8 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text("VLOC Guide", color = Color.White, fontSize = if (landscape) 22.sp else 32.sp, fontWeight = FontWeight.Bold)
-            Text("把一张参考照片拍回原机位", color = SubText, fontSize = 14.sp)
+            Text("Backsight", color = Color.White, fontSize = if (landscape) 22.sp else 32.sp, fontWeight = FontWeight.Bold)
+            Text("用视觉回到那个机位", color = SubText, fontSize = 14.sp)
             Spacer(Modifier.height(if (landscape) 10.dp else 20.dp))
             if (landscape) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

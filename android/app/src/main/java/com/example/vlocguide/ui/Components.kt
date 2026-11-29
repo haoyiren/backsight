@@ -71,7 +71,7 @@ fun StatusLine(text: String, ok: Boolean) {
             Modifier.background(if (ok) Mint else Color(0x66FFFFFF), RoundedCornerShape(50.dp))
                 .padding(horizontal = 7.dp, vertical = 2.dp)
         ) {
-            Text(if (ok) "●" else "○", color = if (ok) Color.Black else Color.White, fontSize = 10.sp)
+            Text(if (ok) "●" else "○", color = if (ok) OnAccent else Color.White, fontSize = 10.sp)
         }
         Text(text, color = if (ok) Mint else SubText, fontSize = 12.sp)
     }
@@ -104,7 +104,7 @@ fun SwitchRow(label: String, checked: Boolean, hint: String = "", onChecked: (Bo
         Switch(
             checked = checked,
             onCheckedChange = onChecked,
-            colors = SwitchDefaults.colors(checkedTrackColor = Accent, checkedThumbColor = Color.Black),
+            colors = SwitchDefaults.colors(checkedTrackColor = Accent, checkedThumbColor = OnAccent),
         )
     }
 }

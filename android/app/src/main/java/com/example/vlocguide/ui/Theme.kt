@@ -5,20 +5,25 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-val Accent = Color(0xFFF6CF40)
-val Mint = Color(0xFF7FFFD4)
-val Warn = Color(0xFFFFB74D)
-val Danger = Color(0xFFFF8A80)
-val Panel = Color(0xCC1C1C1E)
-val Card = Color(0xFF26262A)
-val SubText = Color(0x99FFFFFF)
-val TechText = Color(0x99A0A0A0)
+// Tech blue / white / cyan palette.
+val Bg = Color(0xFF050B14)
+val BgElevated = Color(0xFF081422)
+val Accent = Color(0xFF4CC9F0)
+val Mint = Color(0xFF2EE6C5)
+val Warn = Color(0xFF60A5FA)
+val Danger = Color(0xFFFB7185)
+val Panel = Color(0xE60B1A2B)
+val Card = Color(0xFF102437)
+val Line = Color(0xFF1E3A5F)
+val SubText = Color(0xFFB8D2E8)
+val TechText = Color(0xFF7FA6C8)
+val OnAccent = Color(0xFF03121F)
 
 private val scheme = darkColorScheme(
     primary = Accent,
-    onPrimary = Color.Black,
+    onPrimary = OnAccent,
     secondary = Mint,
-    background = Color.Black,
+    background = Bg,
     surface = Card,
     onBackground = Color.White,
     onSurface = Color.White,
