@@ -103,7 +103,9 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
     val config = LocalConfiguration.current
     val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
     val hudWidth = (config.smallestScreenWidthDp - 32).coerceAtLeast(280).coerceAtMost(520).dp
-    val panelWidth = minOf(340.dp, (config.screenWidthDp * 0.46f).dp)
+    val infoLeft = 52.dp
+    val infoWidth = minOf(240.dp, (config.screenWidthDp * 0.36f).dp)
+    val infoHeight = minOf(280.dp, (config.screenHeightDp * 0.56f).dp)
     val captureAspect = if (settings.captureAspect == "16:9") "16:9" else "4:3"
     val captureRatio = if (captureAspect == "16:9") 16f / 9f else 4f / 3f
     val canChangeAspect = controller.stage == MStage.REF || controller.stage == MStage.READY
@@ -201,10 +203,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
     }
 
     Box(Modifier.fillMaxSize().background(Bg)) {
-        BoxWithConstraints(
-            Modifier.fillMaxSize().padding(start = if (landscape) panelWidth else 0.dp),
-            contentAlignment = Alignment.Center,
-        ) {
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val landscape = maxWidth > maxHeight
             val mod = if (landscape) {
                 Modifier.fillMaxHeight().aspectRatio(captureRatio)
@@ -228,25 +227,15 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
             }
         }
 
-        if (landscape) {
-            Row(
-                Modifier.align(Alignment.TopStart).width(panelWidth)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = onBack) { Text("←", color = Accent, fontSize = 22.sp) }
-                Text("开始建图", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            }
-        } else {
-            VlocTopBar("开始建图", onBack)
-        }
+        VlocTopBar("开始建图", onBack)
 
         val showInfo = true
         if (showInfo) {
             val infoModifier = if (landscape) {
                 Modifier.align(Alignment.TopStart)
-                    .padding(start = 12.dp, top = 56.dp, end = 12.dp)
-                    .width(panelWidth - 24.dp)
+                    .padding(start = infoLeft, top = 56.dp, end = 12.dp)
+                    .width(infoWidth)
+                    .height(infoHeight)
             } else {
                 Modifier.align(Alignment.TopCenter)
                     .padding(start = 16.dp, top = 64.dp, end = 16.dp)
@@ -270,7 +259,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
                         controller.hint,
                         color = SubText,
                         fontSize = 12.sp,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
                     )

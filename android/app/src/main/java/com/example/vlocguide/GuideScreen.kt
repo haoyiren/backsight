@@ -179,7 +179,9 @@ private fun GuideScreen(
     val config = LocalConfiguration.current
     val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
     val hudWidth = (config.smallestScreenWidthDp - 32).coerceAtLeast(280).coerceAtMost(520).dp
-    val panelWidth = minOf(340.dp, (config.screenWidthDp * 0.46f).dp)
+    val infoLeft = 52.dp
+    val infoWidth = minOf(240.dp, (config.screenWidthDp * 0.36f).dp)
+    val infoHeight = minOf(280.dp, (config.screenHeightDp * 0.56f).dp)
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
         PreviewView(context).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
@@ -294,10 +296,7 @@ private fun GuideScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(Bg)) {
-        BoxWithConstraints(
-            Modifier.fillMaxSize().padding(start = if (landscape) panelWidth else 0.dp),
-            contentAlignment = Alignment.Center,
-        ) {
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val availableAspect = maxWidth / maxHeight
             val boxMod = when {
                 // When the phone is held the wrong way, do not letterbox a
@@ -334,29 +333,32 @@ private fun GuideScreen(
         }
 
         Row(
-            Modifier.align(Alignment.TopStart)
-                .padding(12.dp)
-                .width(if (landscape) panelWidth - 24.dp else 360.dp),
+            Modifier.align(Alignment.TopStart).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = onBack) { Text("← 返回", color = Accent) }
-            Text(state.mapName.ifBlank { "Backsight" }, color = SubText, fontSize = 13.sp, maxLines = 1)
+            Text(state.mapName.ifBlank { "Backsight" }, color = SubText, fontSize = 13.sp)
         }
 
         val infoModifier = if (landscape) {
             Modifier.align(Alignment.TopStart)
-                .padding(start = 12.dp, top = 56.dp, end = 12.dp)
-                .width(panelWidth - 24.dp)
+                .padding(start = infoLeft, top = 56.dp, end = 12.dp)
+                .width(infoWidth)
+                .height(infoHeight)
         } else {
             Modifier.align(Alignment.TopCenter)
                 .padding(top = 64.dp, start = 16.dp, end = 16.dp)
                 .width(hudWidth)
         }
         Column(infoModifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            InfoPanel(state)
+            InfoPanel(
+                state,
+                compact = landscape,
+                modifier = if (landscape) Modifier.fillMaxSize() else Modifier,
+            )
         }
 
-        if (orientationMismatch && !landscape) {
+        if (orientationMismatch) {
             Box(
                 Modifier.align(Alignment.Center)
                     .padding(24.dp)
@@ -413,21 +415,27 @@ private fun GuideScreen(
 }
 
 @Composable
-private fun InfoPanel(state: GuideUiState) {
+private fun InfoPanel(
+    state: GuideUiState,
+    compact: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     Column(
-        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(14.dp),
+        modifier.fillMaxWidth()
+            .background(Panel, RoundedCornerShape(12.dp))
+            .padding(if (compact) 12.dp else 14.dp),
     ) {
         Text(
             state.status,
             color = if (state.arrived) Mint else Color.White,
-            fontSize = 22.sp,
+            fontSize = if (compact) 20.sp else 22.sp,
             fontWeight = FontWeight.Bold,
         )
         if (state.tips.isNotBlank()) {
             Text(
                 state.tips,
                 color = if (state.arrived) Mint else Accent,
-                fontSize = 16.sp,
+                fontSize = if (compact) 14.sp else 16.sp,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
@@ -439,16 +447,30 @@ private fun InfoPanel(state: GuideUiState) {
             trackColor = Color(0x33FFFFFF),
         )
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                "匹配 ${state.matches} · 内点 ${state.inliers} · 误差 ${"%.2f".format(state.reproj)} px",
-                color = TechText, fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f),
-            )
-            Text(
-                "距离 ${"%.3f".format(state.dist)} · 夹角 ${"%.1f".format(state.angle)}° · ${state.mode}" +
-                    if (state.testMode) " · 测图" else "",
-                color = TechText, fontSize = 11.sp, maxLines = 1,
-            )
+        if (compact) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    "匹配 ${state.matches} · 内点 ${state.inliers} · 误差 ${"%.2f".format(state.reproj)} px",
+                    color = TechText, fontSize = 10.sp, maxLines = 1,
+                )
+                Text(
+                    "距离 ${"%.3f".format(state.dist)} · 夹角 ${"%.1f".format(state.angle)}° · ${state.mode}" +
+                        if (state.testMode) " · 测图" else "",
+                    color = TechText, fontSize = 10.sp, maxLines = 1,
+                )
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    "匹配 ${state.matches} · 内点 ${state.inliers} · 误差 ${"%.2f".format(state.reproj)} px",
+                    color = TechText, fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f),
+                )
+                Text(
+                    "距离 ${"%.3f".format(state.dist)} · 夹角 ${"%.1f".format(state.angle)}° · ${state.mode}" +
+                        if (state.testMode) " · 测图" else "",
+                    color = TechText, fontSize = 11.sp, maxLines = 1,
+                )
+            }
         }
     }
 }
