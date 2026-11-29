@@ -179,6 +179,7 @@ private fun GuideScreen(
     val config = LocalConfiguration.current
     val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
     val hudWidth = (config.smallestScreenWidthDp - 32).coerceAtLeast(280).coerceAtMost(520).dp
+    val panelWidth = minOf(340.dp, (config.screenWidthDp * 0.46f).dp)
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
         PreviewView(context).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
@@ -293,7 +294,10 @@ private fun GuideScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(Bg)) {
-        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        BoxWithConstraints(
+            Modifier.fillMaxSize().padding(start = if (landscape) panelWidth else 0.dp),
+            contentAlignment = Alignment.Center,
+        ) {
             val availableAspect = maxWidth / maxHeight
             val boxMod = when {
                 // When the phone is held the wrong way, do not letterbox a
@@ -330,17 +334,19 @@ private fun GuideScreen(
         }
 
         Row(
-            Modifier.align(Alignment.TopStart).padding(12.dp),
+            Modifier.align(Alignment.TopStart)
+                .padding(12.dp)
+                .width(if (landscape) panelWidth - 24.dp else 360.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = onBack) { Text("← 返回", color = Accent) }
-            Text(state.mapName.ifBlank { "Backsight" }, color = SubText, fontSize = 13.sp)
+            Text(state.mapName.ifBlank { "Backsight" }, color = SubText, fontSize = 13.sp, maxLines = 1)
         }
 
         val infoModifier = if (landscape) {
-            Modifier.align(Alignment.CenterStart)
-                .padding(16.dp)
-                .width(hudWidth)
+            Modifier.align(Alignment.TopStart)
+                .padding(start = 12.dp, top = 56.dp, end = 12.dp)
+                .width(panelWidth - 24.dp)
         } else {
             Modifier.align(Alignment.TopCenter)
                 .padding(top = 64.dp, start = 16.dp, end = 16.dp)
@@ -350,7 +356,7 @@ private fun GuideScreen(
             InfoPanel(state)
         }
 
-        if (orientationMismatch) {
+        if (orientationMismatch && !landscape) {
             Box(
                 Modifier.align(Alignment.Center)
                     .padding(24.dp)
@@ -364,7 +370,7 @@ private fun GuideScreen(
 
         if (landscape) {
             Column(
-                Modifier.align(Alignment.CenterEnd).padding(16.dp),
+                Modifier.align(Alignment.BottomStart).padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -374,19 +380,19 @@ private fun GuideScreen(
         } else {
             Controls(state, vm, Modifier.align(Alignment.BottomStart).padding(16.dp))
             Shutter(state, vm, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
-        }
-        state.refBitmap?.let { bmp ->
-            Image(
-                bitmap = bmp.asImageBitmap(),
-                contentDescription = "reference",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .align(if (landscape) Alignment.BottomStart else Alignment.BottomEnd)
-                    .padding(16.dp)
-                    .size(84.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(8.dp)),
-            )
+            state.refBitmap?.let { bmp ->
+                Image(
+                    bitmap = bmp.asImageBitmap(),
+                    contentDescription = "reference",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(16.dp)
+                        .size(84.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(8.dp)),
+                )
+            }
         }
         if (state.loading) LoadingOverlay()
         state.error?.let { ErrorOverlay(it) }

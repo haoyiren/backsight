@@ -103,6 +103,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
     val config = LocalConfiguration.current
     val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
     val hudWidth = (config.smallestScreenWidthDp - 32).coerceAtLeast(280).coerceAtMost(520).dp
+    val panelWidth = minOf(340.dp, (config.screenWidthDp * 0.46f).dp)
     val captureAspect = if (settings.captureAspect == "16:9") "16:9" else "4:3"
     val captureRatio = if (captureAspect == "16:9") 16f / 9f else 4f / 3f
     val canChangeAspect = controller.stage == MStage.REF || controller.stage == MStage.READY
@@ -200,7 +201,10 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
     }
 
     Box(Modifier.fillMaxSize().background(Bg)) {
-        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        BoxWithConstraints(
+            Modifier.fillMaxSize().padding(start = if (landscape) panelWidth else 0.dp),
+            contentAlignment = Alignment.Center,
+        ) {
             val landscape = maxWidth > maxHeight
             val mod = if (landscape) {
                 Modifier.fillMaxHeight().aspectRatio(captureRatio)
@@ -224,65 +228,109 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
             }
         }
 
-        VlocTopBar("开始建图", onBack)
-        val infoModifier = if (landscape) {
-            Modifier.align(Alignment.CenterStart)
-                .padding(16.dp)
-                .width(hudWidth)
+        if (landscape) {
+            Row(
+                Modifier.align(Alignment.TopStart).width(panelWidth)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onBack) { Text("←", color = Accent, fontSize = 22.sp) }
+                Text("开始建图", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
         } else {
-            Modifier.align(Alignment.TopCenter)
-                .padding(start = 16.dp, top = 64.dp, end = 16.dp)
-                .width(hudWidth)
+            VlocTopBar("开始建图", onBack)
         }
-        Column(
-            infoModifier
-                .background(Panel, RoundedCornerShape(12.dp))
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    controller.title,
-                    color = Accent,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Text("画幅", color = TechText, fontSize = 11.sp)
-                    AspectChip("4:3", captureAspect == "4:3", canChangeAspect) { changeAspect("4:3") }
-                    AspectChip("16:9", captureAspect == "16:9", canChangeAspect) { changeAspect("16:9") }
+
+        val showInfo = !(landscape && controller.stage == MStage.REVIEW)
+        if (showInfo) {
+            val infoModifier = if (landscape) {
+                Modifier.align(Alignment.TopStart)
+                    .padding(start = 12.dp, top = 56.dp, end = 12.dp)
+                    .width(panelWidth - 24.dp)
+            } else {
+                Modifier.align(Alignment.TopCenter)
+                    .padding(start = 16.dp, top = 64.dp, end = 16.dp)
+                    .width(hudWidth)
+            }
+            Column(
+                infoModifier
+                    .background(Panel, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+            ) {
+                if (landscape) {
+                    Text(
+                        controller.title,
+                        color = Accent,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        controller.hint,
+                        color = SubText,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Text("画幅", color = TechText, fontSize = 11.sp)
+                        AspectChip("4:3", captureAspect == "4:3", canChangeAspect) { changeAspect("4:3") }
+                        AspectChip("16:9", captureAspect == "16:9", canChangeAspect) { changeAspect("16:9") }
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            controller.title,
+                            color = Accent,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Text("画幅", color = TechText, fontSize = 11.sp)
+                            AspectChip("4:3", captureAspect == "4:3", canChangeAspect) { changeAspect("4:3") }
+                            AspectChip("16:9", captureAspect == "16:9", canChangeAspect) { changeAspect("16:9") }
+                        }
+                    }
+                    Text(
+                        controller.hint,
+                        color = SubText,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
-            }
-            Text(
-                controller.hint,
-                color = SubText,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (controller.stage == MStage.RECORDING) {
-                Text(
-                    "已录 ${controller.frameCount} 帧 · ${controller.elapsedSec}s",
-                    color = Mint, fontSize = 13.sp, maxLines = 1,
-                )
-            }
-            controller.error?.let {
-                Text(it, color = Danger, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            controller.resultCase?.let {
-                Text("案例: ${it.name}", color = Mint, fontSize = 12.sp, maxLines = 1)
+                if (controller.stage == MStage.RECORDING) {
+                    Text(
+                        "已录 ${controller.frameCount} 帧 · ${controller.elapsedSec}s",
+                        color = Mint, fontSize = 13.sp, maxLines = 1,
+                    )
+                }
+                controller.error?.let {
+                    Text(it, color = Danger, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                controller.resultCase?.let {
+                    Text("案例: ${it.name}", color = Mint, fontSize = 12.sp, maxLines = 1)
+                }
             }
         }
 
         if (controller.stage == MStage.REVIEW) {
             val reviewModifier = if (landscape) {
-                Modifier.align(Alignment.CenterEnd).padding(16.dp).widthIn(max = 420.dp)
+                Modifier.align(Alignment.TopStart)
+                    .padding(start = 12.dp, top = 56.dp, end = 12.dp)
+                    .width(panelWidth - 24.dp)
             } else {
                 Modifier.align(Alignment.BottomCenter).padding(16.dp).widthIn(max = 420.dp)
             }
@@ -311,7 +359,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         } else if (landscape) {
             MappingControls(
                 controller, appVm, onOpenCases,
-                Modifier.align(Alignment.CenterEnd).padding(16.dp).widthIn(max = 320.dp),
+                Modifier.align(Alignment.BottomStart).padding(12.dp).width(panelWidth - 24.dp),
             )
         } else {
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
