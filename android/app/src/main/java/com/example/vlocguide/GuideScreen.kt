@@ -2,6 +2,7 @@ package com.example.vlocguide
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.util.Log
 import android.os.SystemClock
 import android.hardware.display.DisplayManager
@@ -65,6 +66,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -173,6 +175,7 @@ private fun GuideScreen(
     vm: GuideViewModel,
 ) {
     val context = LocalContext.current
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
         PreviewView(context).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
@@ -331,13 +334,18 @@ private fun GuideScreen(
             Text(state.mapName.ifBlank { "Backsight" }, color = SubText, fontSize = 13.sp)
         }
 
-        Column(
+        val infoModifier = if (landscape) {
+            Modifier.align(Alignment.CenterStart)
+                .padding(16.dp)
+                .widthIn(max = 380.dp)
+                .fillMaxWidth(0.5f)
+        } else {
             Modifier.align(Alignment.TopCenter)
                 .padding(top = 64.dp, start = 16.dp, end = 16.dp)
                 .widthIn(max = 520.dp)
-                .fillMaxWidth(0.94f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+                .fillMaxWidth(0.94f)
+        }
+        Column(infoModifier, horizontalAlignment = Alignment.CenterHorizontally) {
             InfoPanel(state)
         }
 
@@ -353,15 +361,26 @@ private fun GuideScreen(
             }
         }
 
-        Controls(state, vm, Modifier.align(Alignment.BottomStart).padding(16.dp))
-        Shutter(state, vm, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
+        if (landscape) {
+            Column(
+                Modifier.align(Alignment.CenterEnd).padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Shutter(state, vm)
+                Controls(state, vm)
+            }
+        } else {
+            Controls(state, vm, Modifier.align(Alignment.BottomStart).padding(16.dp))
+            Shutter(state, vm, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
+        }
         state.refBitmap?.let { bmp ->
             Image(
                 bitmap = bmp.asImageBitmap(),
                 contentDescription = "reference",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
+                    .align(if (landscape) Alignment.BottomStart else Alignment.BottomEnd)
                     .padding(16.dp)
                     .size(84.dp)
                     .clip(RoundedCornerShape(8.dp))

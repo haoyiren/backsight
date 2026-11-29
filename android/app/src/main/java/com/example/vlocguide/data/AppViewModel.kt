@@ -156,6 +156,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         refresh("all")
     }
 
+    fun deleteCloud(c: Case, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val s = ensureToken(_settings.value)
+            val ok = runCatching { CaseApi(s.serverUrl, s.token).deleteCase(c.id) }
+                .onFailure { Log.w("VlocGuide", "deleteCase failed", it) }
+                .getOrDefault(false)
+            if (ok) {
+                repo.delete(c)
+                repo.removeHistory(c.id)
+            }
+            withContext(Dispatchers.Main) {
+                _message.value = if (ok) "已删除服务器和本地案例" else "删除失败"
+                if (ok) {
+                    _cases.value = repo.mergeRemote(_cases.value.filter { it.id != c.id })
+                    _history.value = repo.localHistory()
+                    refresh("all")
+                }
+                onDone(ok)
+            }
+        }
+    }
+
     fun rename(c: Case, name: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val s = _settings.value

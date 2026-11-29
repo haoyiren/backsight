@@ -94,6 +94,7 @@ Home ─┬─ Mapping ── DONE → Cases
 - 拍摄页顶部直接提供 `4:3 / 16:9` 画幅快捷切换（REF/READY 可用），设置里也保留同一项。
 - 录制失败（帧数不足、录制中转动手机、参考/录制方向不一致）保留参考照并回到 READY；上传失败回到 REVIEW，可直接重试上传或选择重录视频，不需要重拍参考。
 - 顶部信息卡居中显示（不再左上角），采用宽卡片布局；标题/提示在左，画幅切换在右，避免窄高。
+- 横屏：信息卡放左侧 `CenterStart`，建图控件/Review 放右侧 `CenterEnd`，不占用上下空间。
 - 五阶段与控件：
 
 | 阶段 | 卡片标题 | 控件 |
@@ -108,16 +109,16 @@ Home ─┬─ Mapping ── DONE → Cases
 ### 5.3 Cases（`CasesScreen.kt`）
 - 四 Tab：`我的素材 / 已下载 / 素材库 / 下载历史`（选中青蓝字 + 下划线；默认 index=2）；列表内容支持左右滑动切换 Tab。
 - 竖屏：TopBar（返回 + 昵称）+ TabRow + 状态条 + 列表；列表区左右滑动切 Tab。
-- 横屏：左**竖栏 184dp**（返回+标题 20sp / 昵称 / 三个纵向 Tab，选中黄字加粗 + 黄 16% 底圆角 8dp）；右侧内容区；1dp `#2C2C2E` 分隔；整页 `safeDrawing`。
+- 横屏：左**竖栏 184dp**（返回+标题 20sp / 昵称 / 四个纵向 Tab，选中青蓝字加粗 + 青蓝 16% 底圆角 8dp）；右侧内容区；1dp 分隔；整页 `safeDrawing`。
 - 列表头：[全部] [附近 500m] chips + 刷新 ⟳ + 当前坐标 `lat, lon ±30m`（灰 12sp）。
 - `CaseRow`：horiz 12dp；缩略图 **72dp** 圆角 8dp；文字区 `weight(1f)`；右侧操作列。
-- 操作规则：**点击案例区域进入指导**（未下载时先自动下载再进入）；不再有单独「指导」按钮。**我的素材/素材库**未下载显示「下载」；**已下载**只显示「删除」（只清本机 map/ref/info）；**下载历史**显示「重新下载」。
+- 操作规则：**点击案例区域进入指导**（未下载时先自动下载再进入）；不再有单独「指导」按钮。**我的素材**未下载显示「下载」、并有「删除」（同时删除服务器和本机）；**素材库**未下载显示「下载」；**已下载**显示「删除」（只清本机 map/ref/info）；**下载历史**显示「重新下载」。
 - 昵称修改用居中 `AlertDialog`（标题「修改昵称」）。
 - 下载历史行：名称、owner、时间；统一显示「重新下载」；本地内容可在「已下载」中打开「指导」；案例已从服务器移除时显示「案例已失效」。
 
 ### 5.4 Guide（`GuideScreen.kt`）——核心页
 - 竖屏：TopBar；InfoPanel 移到顶部居中并使用宽卡片（技术指标并排一行），方向不一致时提示框居中；中心预览 + Overlay；`BottomStart` 参考缩略图 84dp（点开 1.6×）、`BottomCenter` 快门 76dp（到达 84dp+Mint 边）、`BottomEnd` 重置 28dp；Toast `bottom 128dp`。
-- 横屏：左上块 `TopStart` `widthIn(max=380dp)`（返回+案例名 16sp + compact 信息卡，引导语 18sp）；左下缩略图 56dp；右中 `CenterEnd` 快门+重置 Column（间距 10dp）；Toast `bottom 16dp`；统一 `safeDrawing`。
+- 横屏：左侧 `CenterStart` 信息卡（宽 34%，最大 360dp）；右侧 `CenterEnd` 快门+重置 Column（间距 10dp）；左下参考缩略图；不再把信息卡和按键放在上下。
 - Overlay：黄框（到达转 Mint）4dp 描边 + 中心 10dp 圆 + 连线；帧间指数缓动 `alpha = 1-exp(-dt*14)`；丢失 3 帧后 3/s 淡出，不冻结不回弹。
 - 方向不一致时：相机预览改为全屏 `FILL_CENTER` 并显示方向提示，避免横屏地图在竖屏下被装进横向容器产生大黑边。
 - Ghost（参考画面透视叠加）：默认开，alpha 110；到达后降到 45。设置可关。
@@ -221,6 +222,7 @@ GET   /api/cases/{id}
 POST  /api/cases         multipart: meta + ref.jpg + frames.zip → {case_id}
 PATCH /api/cases/{id}    → name / visibility
 GET   /api/cases/{id}/{kind}   kind ∈ map | ref | thumb
+DELETE /api/cases/{id}                  # 仅 owner；删除服务器案例、run、upload 和下载记录
 GET   /api/downloads / POST /api/cases/{id}/download
 ```
 

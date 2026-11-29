@@ -1,6 +1,7 @@
 package com.example.vlocguide
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.SystemClock
@@ -56,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
@@ -97,6 +99,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         context, android.Manifest.permission.CAMERA
     ) == android.content.pm.PackageManager.PERMISSION_GRANTED
     val settings by appVm.settings.collectAsState()
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val captureAspect = if (settings.captureAspect == "16:9") "16:9" else "4:3"
     val captureRatio = if (captureAspect == "16:9") 16f / 9f else 4f / 3f
     val canChangeAspect = controller.stage == MStage.REF || controller.stage == MStage.READY
@@ -219,11 +222,19 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         }
 
         VlocTopBar("开始建图", onBack)
-        Column(
+        val infoModifier = if (landscape) {
+            Modifier.align(Alignment.CenterStart)
+                .padding(16.dp)
+                .widthIn(max = 380.dp)
+                .fillMaxWidth(0.5f)
+        } else {
             Modifier.align(Alignment.TopCenter)
                 .padding(start = 16.dp, top = 64.dp, end = 16.dp)
                 .widthIn(max = 520.dp)
                 .fillMaxWidth(0.94f)
+        }
+        Column(
+            infoModifier
                 .background(Panel, RoundedCornerShape(12.dp))
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
@@ -269,10 +280,14 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         }
 
         if (controller.stage == MStage.REVIEW) {
+            val reviewModifier = if (landscape) {
+                Modifier.align(Alignment.CenterEnd).padding(16.dp).widthIn(max = 420.dp)
+            } else {
+                Modifier.align(Alignment.BottomCenter).padding(16.dp).widthIn(max = 420.dp)
+            }
             Column(
-                Modifier.align(Alignment.BottomCenter).padding(16.dp)
-                    .background(Card, RoundedCornerShape(14.dp)).padding(12.dp)
-                    .widthIn(max = 420.dp),
+                reviewModifier
+                    .background(Card, RoundedCornerShape(14.dp)).padding(12.dp),
             ) {
                 Text("${controller.frameCount} 帧 · ${controller.refWidth}×${controller.refHeight}", color = SubText, fontSize = 12.sp)
                 controller.error?.let { Text(it, color = Danger, fontSize = 12.sp) }
@@ -292,9 +307,14 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
                     ) { Text("上传建图") }
                 }
             }
+        } else if (landscape) {
+            MappingControls(
+                controller, appVm, onOpenCases,
+                Modifier.align(Alignment.CenterEnd).padding(16.dp).widthIn(max = 320.dp),
+            )
         } else {
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                MappingControls(controller, appVm, onOpenCases)
+                MappingControls(controller, appVm, onOpenCases, Modifier.fillMaxWidth().padding(16.dp))
             }
         }
 
@@ -312,9 +332,14 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
 }
 
 @Composable
-private fun MappingControls(controller: MappingController, appVm: AppViewModel, onOpenCases: () -> Unit) {
+private fun MappingControls(
+    controller: MappingController,
+    appVm: AppViewModel,
+    onOpenCases: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        Modifier.fillMaxWidth().padding(16.dp),
+        modifier,
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {

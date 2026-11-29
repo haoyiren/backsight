@@ -85,6 +85,7 @@ fun CasesScreen(
     var nearby by remember { mutableStateOf(false) }
     var downloading by remember { mutableStateOf<String?>(null) }
     var deleteCase by remember { mutableStateOf<Case?>(null) }
+    var deleteCloudCase by remember { mutableStateOf<Case?>(null) }
     var nicknameDialog by remember { mutableStateOf(false) }
     val openCaseOrDownload: (Case) -> Unit = { c ->
         if (downloading == null) {
@@ -166,6 +167,7 @@ fun CasesScreen(
                             onDownloadDone = { downloading = null },
                             appVm = appVm,
                             onDelete = { deleteCase = it },
+                            onDeleteCloud = { deleteCloudCase = it },
                         )
                     }
                 }
@@ -222,6 +224,7 @@ fun CasesScreen(
                             onDownloadDone = { downloading = null },
                             appVm = appVm,
                             onDelete = { deleteCase = it },
+                            onDeleteCloud = { deleteCloudCase = it },
                         )
                     }
                 }
@@ -244,6 +247,20 @@ fun CasesScreen(
                 }) { Text("保存") }
             },
             dismissButton = { TextButton(onClick = { nicknameDialog = false }) { Text("取消") } },
+        )
+    }
+    deleteCloudCase?.let { c ->
+        AlertDialog(
+            onDismissRequest = { deleteCloudCase = null },
+            title = { Text("删除案例") },
+            text = { Text("将从服务器云端和本机同时删除「${c.name}」，不可恢复。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    appVm.deleteCloud(c)
+                    deleteCloudCase = null
+                }) { Text("删除", color = Danger) }
+            },
+            dismissButton = { TextButton(onClick = { deleteCloudCase = null }) { Text("取消") } },
         )
     }
     deleteCase?.let { c ->
@@ -367,6 +384,7 @@ private fun CasesList(
     onDownloadDone: () -> Unit,
     appVm: AppViewModel,
     onDelete: (Case) -> Unit,
+    onDeleteCloud: (Case) -> Unit,
 ) {
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 12.dp),
@@ -384,7 +402,7 @@ private fun CasesList(
                     onDownloadStart(c.id)
                     appVm.download(c) { onDownloadDone() }
                 },
-                onDelete = { onDelete(c) },
+                onDelete = { if (tab == 0) onDeleteCloud(c) else onDelete(c) },
             )
         }
     }
@@ -570,7 +588,7 @@ private fun CaseRow(
             if (c.width > 0) Text("${c.width}×${c.height}", color = TechText, fontSize = 10.sp)
         }
         Column(horizontalAlignment = Alignment.End) {
-            if (tab == 1) {
+            if (tab == 0 || tab == 1) {
                 TextButton(onClick = onDelete) {
                     Text("删除", color = Danger, fontSize = 12.sp)
                 }

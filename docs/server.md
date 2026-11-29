@@ -34,6 +34,7 @@ PC 建图产物，会回退使用 `android/app/src/main/assets/demo_map.bin`。
 - `GET  /api/cases/{id}`、`/map`、`/ref`、`/thumb`
 - `POST /api/cases`（multipart：`meta`、`ref`、`frames.zip`）→ 在独立的
   spawn 子进程里跑 `MappingPipeline`，成功返回建好的案例；失败返回 500
+- `DELETE /api/cases/{id}`（仅 owner；删除案例文件、run、upload 和下载记录）
 - `PATCH /api/cases/{id}`（name/visibility）
 - `GET  /api/downloads`、`POST /api/cases/{id}/download`
 

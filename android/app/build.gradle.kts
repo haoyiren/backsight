@@ -13,8 +13,8 @@ android {
         applicationId = "com.hyr.vlocguide"
         minSdk = 24
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.1.17"
+        versionCode = 21
+        versionName = "0.1.20"
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }

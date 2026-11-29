@@ -106,6 +106,11 @@ class CaseApi(private val baseUrl: String, private val token: String) {
         return runCatching { client.newCall(req).execute().use { it.isSuccessful } }.getOrDefault(false)
     }
 
+    fun deleteCase(id: String): Boolean {
+        val req = auth(Request.Builder().url(url("/api/cases/$id")).delete()).build()
+        return runCatching { client.newCall(req).execute().use { it.isSuccessful } }.getOrDefault(false)
+    }
+
     fun patchCase(id: String, name: String?, visibility: String?): Case? {
         val obj = JSONObject()
         if (name != null) obj.put("name", name)

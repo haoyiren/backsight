@@ -138,6 +138,13 @@ class CaseRepository(private val context: Context) {
         }.getOrDefault(emptyList())
     }
 
+    fun removeHistory(id: String) {
+        val all = localHistory().filterNot { it.id == id }
+        val arr = JSONArray()
+        all.forEach { arr.put(it.toJson()) }
+        runCatching { historyFile().writeText(arr.toString()) }
+    }
+
     fun recordDownload(c: Case) {
         val now = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())
         val all = localHistory().toMutableList()

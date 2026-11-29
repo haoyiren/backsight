@@ -364,6 +364,21 @@ async def create_case(
     return info
 
 
+@app.delete("/api/cases/{case_id}")
+def delete_case(case_id: str, user: dict = Depends(_user)) -> dict:
+    info = _case_info(case_id)
+    if info.get("owner") != user.get("nickname"):
+        raise HTTPException(403, "only the owner can delete this case")
+    shutil.rmtree(CASES / case_id, ignore_errors=True)
+    shutil.rmtree(RUNS / f"server_{case_id}", ignore_errors=True)
+    shutil.rmtree(UPLOADS / case_id, ignore_errors=True)
+    data = _read_json(DOWNLOADS_FILE, {})
+    for records in data.values():
+        records[:] = [r for r in records if r.get("id") != case_id]
+    _write_json(DOWNLOADS_FILE, data)
+    logger.info("deleted case %s by %s", case_id, user.get("nickname"))
+    return {"ok": True, "id": case_id}
+
 @app.patch("/api/cases/{case_id}")
 def patch_case(case_id: str, payload: dict, user: dict = Depends(_user)) -> dict:
     info = _case_info(case_id)
