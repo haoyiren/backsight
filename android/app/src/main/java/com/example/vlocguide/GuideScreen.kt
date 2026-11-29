@@ -370,12 +370,25 @@ private fun GuideScreen(
 
         if (landscape) {
             Column(
-                Modifier.align(Alignment.BottomStart).padding(12.dp),
+                Modifier.align(Alignment.CenterEnd).padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Shutter(state, vm)
                 Controls(state, vm)
+            }
+            state.refBitmap?.let { bmp ->
+                Image(
+                    bitmap = bmp.asImageBitmap(),
+                    contentDescription = "reference",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(16.dp)
+                        .size(84.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(8.dp)),
+                )
             }
         } else {
             Controls(state, vm, Modifier.align(Alignment.BottomStart).padding(16.dp))

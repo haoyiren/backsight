@@ -241,7 +241,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
             VlocTopBar("开始建图", onBack)
         }
 
-        val showInfo = !(landscape && controller.stage == MStage.REVIEW)
+        val showInfo = true
         if (showInfo) {
             val infoModifier = if (landscape) {
                 Modifier.align(Alignment.TopStart)
@@ -328,9 +328,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
 
         if (controller.stage == MStage.REVIEW) {
             val reviewModifier = if (landscape) {
-                Modifier.align(Alignment.TopStart)
-                    .padding(start = 12.dp, top = 56.dp, end = 12.dp)
-                    .width(panelWidth - 24.dp)
+                Modifier.align(Alignment.CenterEnd).padding(16.dp).widthIn(max = 420.dp)
             } else {
                 Modifier.align(Alignment.BottomCenter).padding(16.dp).widthIn(max = 420.dp)
             }
@@ -359,7 +357,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         } else if (landscape) {
             MappingControls(
                 controller, appVm, onOpenCases,
-                Modifier.align(Alignment.BottomStart).padding(12.dp).width(panelWidth - 24.dp),
+                Modifier.align(Alignment.CenterEnd).padding(16.dp).widthIn(max = 320.dp),
             )
         } else {
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
