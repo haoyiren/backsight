@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -179,9 +180,9 @@ private fun GuideScreen(
     val config = LocalConfiguration.current
     val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
     val hudWidth = (config.smallestScreenWidthDp - 32).coerceAtLeast(280).coerceAtMost(520).dp
-    val infoLeft = 52.dp
-    val infoWidth = minOf(190.dp, (config.screenWidthDp * 0.30f).dp)
-    val infoHeight = minOf(280.dp, (config.screenHeightDp * 0.56f).dp)
+    val infoLeft = 48.dp
+    val infoWidth = 128.dp
+    val infoHeight = minOf(300.dp, (config.screenHeightDp * 0.62f).dp)
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
         PreviewView(context).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
@@ -371,13 +372,17 @@ private fun GuideScreen(
         }
 
         if (landscape) {
-            Column(
-                Modifier.align(Alignment.CenterEnd).padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            Box(
+                Modifier.align(Alignment.CenterEnd)
+                    .padding(end = 16.dp)
+                    .width(84.dp)
+                    .height(240.dp),
             ) {
-                Shutter(state, vm)
-                Controls(state, vm)
+                Shutter(state, vm, Modifier.align(Alignment.Center))
+                Controls(
+                    state, vm,
+                    Modifier.align(Alignment.Center).offset(y = 88.dp),
+                )
             }
             state.refBitmap?.let { bmp ->
                 Image(
@@ -428,14 +433,14 @@ private fun InfoPanel(
         Text(
             state.status,
             color = if (state.arrived) Mint else Color.White,
-            fontSize = if (compact) 20.sp else 22.sp,
+            fontSize = if (compact) 18.sp else 22.sp,
             fontWeight = FontWeight.Bold,
         )
         if (state.tips.isNotBlank()) {
             Text(
                 state.tips,
                 color = if (state.arrived) Mint else Accent,
-                fontSize = if (compact) 14.sp else 16.sp,
+                fontSize = if (compact) 13.sp else 16.sp,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
@@ -451,12 +456,12 @@ private fun InfoPanel(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     "匹配 ${state.matches} · 内点 ${state.inliers} · 误差 ${"%.2f".format(state.reproj)} px",
-                    color = TechText, fontSize = 10.sp, maxLines = 2,
+                    color = TechText, fontSize = 9.sp, maxLines = 2,
                 )
                 Text(
                     "距离 ${"%.3f".format(state.dist)} · 夹角 ${"%.1f".format(state.angle)}° · ${state.mode}" +
                         if (state.testMode) " · 测图" else "",
-                    color = TechText, fontSize = 10.sp, maxLines = 2,
+                    color = TechText, fontSize = 9.sp, maxLines = 2,
                 )
             }
         } else {

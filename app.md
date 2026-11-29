@@ -90,11 +90,11 @@ Home ─┬─ Mapping ── DONE → Cases
 ### 5.2 Mapping（`MappingScreen.kt`）
 - 预览 `Center`，`aspectRatio(横 16:9 / 竖 9:16, matchHeightConstraintsFirst=横屏)`，与 CameraX FILL_CENTER 一致。
 - 竖屏：顶部通栏 Column（TopBar + 信息卡），底部 BottomCenter 控件区 + `navigationBarsPadding` + 16dp。
-- 横屏：信息卡移到 `TopStart`（`widthIn(max=340dp)`、可滚动），操作区 `CenterEnd`，两者套 `safeDrawing` 避左侧前摄；REVIEW 参考图缩为 108×192dp 缩略图。
+- 横屏：左侧信息卡收窄为 128dp 竖条并右移避开左侧前摄，落在相机左侧黑边内不遮挡画面；操作区 `CenterEnd`；REVIEW 参考图缩为 108×192dp 缩略图。
 - 拍摄页顶部直接提供 `4:3 / 16:9` 画幅快捷切换（REF/READY 可用），设置里也保留同一项。
 - 录制失败（帧数不足、录制中转动手机、参考/录制方向不一致）保留参考照并回到 READY；上传失败回到 REVIEW，可直接重试上传或选择重录视频，不需要重拍参考。
 - 顶部信息卡居中显示（不再左上角），采用宽卡片布局；标题/提示在左，画幅切换在右。
-- 横屏：相机画面、顶部栏、右侧拍摄/录制/Review 按钮保持原布局不变；只把左侧信息卡收窄、加高，并向内避开前置摄像头。
+- 横屏：相机画面、顶部栏、右侧拍摄/录制/Review 按钮保持原布局不变；只把左侧信息卡做成 128dp 窄竖条，落在相机左侧黑边内并避开前置摄像头。
 - 五阶段与控件：
 
 | 阶段 | 卡片标题 | 控件 |
@@ -118,7 +118,7 @@ Home ─┬─ Mapping ── DONE → Cases
 
 ### 5.4 Guide（`GuideScreen.kt`）——核心页
 - 竖屏：TopBar；InfoPanel 移到顶部居中并使用宽卡片（技术指标并排一行），方向不一致时提示框居中；中心预览 + Overlay；`BottomStart` 参考缩略图 84dp（点开 1.6×）、`BottomCenter` 快门 76dp（到达 84dp+Mint 边）、`BottomEnd` 重置 28dp；Toast `bottom 128dp`。
-- 横屏：相机画面、返回栏、右侧快门/重置保持原布局不变；只把左侧信息卡收窄、加高并向内避开前置摄像头，参考缩略图移到右上角（对应竖屏右下角）。
+- 横屏：相机画面、返回栏保持原布局不变；左侧信息卡为 128dp 窄竖条（避开前置摄像头、不遮挡画面）；快门固定在右侧垂直中间，重置下移并拉开间距；参考缩略图在右上角（对应竖屏右下角）。
 - Overlay：黄框（到达转 Mint）4dp 描边 + 中心 10dp 圆 + 连线；帧间指数缓动 `alpha = 1-exp(-dt*14)`；丢失 3 帧后 3/s 淡出，不冻结不回弹。
 - 方向不一致时：相机预览改为全屏 `FILL_CENTER` 并显示方向提示，避免横屏地图在竖屏下被装进横向容器产生大黑边。
 - Ghost（参考画面透视叠加）：默认开，alpha 110；到达后降到 45。设置可关。

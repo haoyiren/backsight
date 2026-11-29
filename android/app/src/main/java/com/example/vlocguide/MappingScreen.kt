@@ -103,9 +103,9 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
     val config = LocalConfiguration.current
     val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
     val hudWidth = (config.smallestScreenWidthDp - 32).coerceAtLeast(280).coerceAtMost(520).dp
-    val infoLeft = 52.dp
-    val infoWidth = minOf(190.dp, (config.screenWidthDp * 0.30f).dp)
-    val infoHeight = minOf(280.dp, (config.screenHeightDp * 0.56f).dp)
+    val infoLeft = 48.dp
+    val infoWidth = 128.dp
+    val infoHeight = minOf(300.dp, (config.screenHeightDp * 0.62f).dp)
     val captureAspect = if (settings.captureAspect == "16:9") "16:9" else "4:3"
     val captureRatio = if (captureAspect == "16:9") 16f / 9f else 4f / 3f
     val canChangeAspect = controller.stage == MStage.REF || controller.stage == MStage.READY
@@ -244,13 +244,13 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
             Column(
                 infoModifier
                     .background(Panel, RoundedCornerShape(12.dp))
-                    .padding(horizontal = if (landscape) 12.dp else 14.dp, vertical = 10.dp),
+                    .padding(horizontal = if (landscape) 10.dp else 14.dp, vertical = 10.dp),
             ) {
                 if (landscape) {
                     Text(
                         controller.title,
                         color = Accent,
-                        fontSize = 16.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -258,7 +258,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
                     Text(
                         controller.hint,
                         color = SubText,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
@@ -267,7 +267,6 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
-                        Text("画幅", color = TechText, fontSize = 11.sp)
                         AspectChip("4:3", captureAspect == "4:3", canChangeAspect) { changeAspect("4:3") }
                         AspectChip("16:9", captureAspect == "16:9", canChangeAspect) { changeAspect("16:9") }
                     }
