@@ -67,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -288,22 +289,11 @@ private fun GuideScreen(
     }
 
     val orientationMismatch = state.status.contains("横过来") || state.status.contains("竖起来")
-    LaunchedEffect(orientationMismatch) {
-        previewView.scaleType = if (orientationMismatch) {
-            PreviewView.ScaleType.FILL_CENTER
-        } else {
-            PreviewView.ScaleType.FIT_CENTER
-        }
-    }
 
     Box(modifier = Modifier.fillMaxSize().background(Bg)) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val availableAspect = maxWidth / maxHeight
             val boxMod = when {
-                // When the phone is held the wrong way, do not letterbox a
-                // landscape map into a portrait screen. Show the camera full
-                // bleed and let the orientation hint do the work.
-                orientationMismatch -> Modifier.fillMaxSize()
                 availableAspect > state.mapAspect -> Modifier.fillMaxHeight().aspectRatio(state.mapAspect)
                 else -> Modifier.fillMaxWidth().aspectRatio(state.mapAspect)
             }
@@ -359,18 +349,6 @@ private fun GuideScreen(
             )
         }
 
-        if (orientationMismatch) {
-            Box(
-                Modifier.align(Alignment.Center)
-                    .padding(24.dp)
-                    .background(Panel, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 22.dp, vertical = 14.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(state.status, color = Accent, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-
         if (landscape) {
             Box(
                 Modifier.align(Alignment.CenterEnd)
@@ -416,6 +394,28 @@ private fun GuideScreen(
         }
         if (state.loading) LoadingOverlay()
         state.error?.let { ErrorOverlay(it) }
+
+        if (orientationMismatch) {
+            Box(
+                Modifier.fillMaxSize()
+                    .background(Color.Black)
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                awaitPointerEvent().changes.forEach { it.consume() }
+                            }
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    state.status,
+                    color = Color.White,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
     }
 }
 

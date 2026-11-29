@@ -117,10 +117,10 @@ Home ─┬─ Mapping ── DONE → Cases
 - 下载历史行：名称、owner、时间；统一显示「重新下载」；本地内容可在「已下载」中打开「指导」；案例已从服务器移除时显示「案例已失效」。
 
 ### 5.4 Guide（`GuideScreen.kt`）——核心页
-- 竖屏：TopBar；InfoPanel 移到顶部居中并使用宽卡片（技术指标并排一行），方向不一致时提示框居中；中心预览 + Overlay；`BottomStart` 参考缩略图 84dp（点开 1.6×）、`BottomCenter` 快门 76dp（到达 84dp+Mint 边）、`BottomEnd` 重置 28dp；Toast `bottom 128dp`。
+- 竖屏：TopBar；InfoPanel 移到顶部居中并使用宽卡片（技术指标并排一行）；中心预览 + Overlay；`BottomStart` 参考缩略图 84dp（点开 1.6×）、`BottomCenter` 快门 76dp（到达 84dp+Mint 边）、`BottomEnd` 重置 28dp；Toast `bottom 128dp`。
 - 横屏：相机画面、返回栏保持原布局不变；左侧信息卡为 128dp 窄竖条（避开前置摄像头、不遮挡画面）；快门固定在右侧垂直中间，重置下移并拉开间距；参考缩略图在右上角（对应竖屏右下角）。
 - Overlay：黄框（到达转 Mint）4dp 描边 + 中心 10dp 圆 + 连线；帧间指数缓动 `alpha = 1-exp(-dt*14)`；丢失 3 帧后 3/s 淡出，不冻结不回弹。
-- 方向不一致时：相机预览改为全屏 `FILL_CENTER` 并显示方向提示，避免横屏地图在竖屏下被装进横向容器产生大黑边。
+- 方向不一致时：全屏纯黑遮罩只显示方向提示文字，隐藏相机画面、顶部栏、信息卡、Overlay、快门/重置和参考图；相机分析继续运行，方向恢复后自动还原界面。
 - Ghost（参考画面透视叠加）：默认开，alpha 110；到达后降到 45。设置可关。
 
 ### 5.5 Settings（`HomeScreen.kt`）
