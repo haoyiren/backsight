@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -149,6 +150,7 @@ fun HomeScreen(
         TextButton(
             onClick = onSettings,
             modifier = Modifier.align(Alignment.TopEnd)
+                .statusBarsPadding()
                 .padding(12.dp)
                 .background(Panel, RoundedCornerShape(50))
                 .border(1.dp, Line, RoundedCornerShape(50)),

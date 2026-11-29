@@ -36,8 +36,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -336,7 +338,7 @@ private fun GuideScreen(
 
         if (!orientationMismatch) {
             Row(
-                Modifier.align(Alignment.TopStart).padding(12.dp),
+                Modifier.align(Alignment.TopStart).statusBarsPadding().padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = onBack) { Text("← 返回", color = Accent) }
@@ -345,11 +347,13 @@ private fun GuideScreen(
 
             val infoModifier = if (landscape) {
                 Modifier.align(Alignment.TopStart)
-                    .padding(start = infoLeft, top = 56.dp, end = 12.dp)
+                    .statusBarsPadding()
+                    .padding(start = infoLeft, top = 64.dp, end = 12.dp)
                     .width(infoWidth)
                     .height(infoHeight)
             } else {
                 Modifier.align(Alignment.TopCenter)
+                    .statusBarsPadding()
                     .padding(top = 64.dp, start = 16.dp, end = 16.dp)
                     .width(hudWidth)
             }
@@ -381,15 +385,26 @@ private fun GuideScreen(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(top = 44.dp, end = 16.dp)
+                            .statusBarsPadding()
+                            .padding(top = 4.dp, end = 16.dp)
                             .size(84.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(8.dp)),
                     )
                 }
             } else {
-                Controls(state, vm, Modifier.align(Alignment.BottomStart).padding(16.dp))
-                Shutter(state, vm, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
+                Controls(
+                    state, vm,
+                    Modifier.align(Alignment.BottomStart)
+                        .navigationBarsPadding()
+                        .padding(16.dp),
+                )
+                Shutter(
+                    state, vm,
+                    Modifier.align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = 18.dp),
+                )
                 state.refBitmap?.let { bmp ->
                     Image(
                         bitmap = bmp.asImageBitmap(),
@@ -397,6 +412,7 @@ private fun GuideScreen(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
+                            .navigationBarsPadding()
                             .padding(16.dp)
                             .size(84.dp)
                             .clip(RoundedCornerShape(8.dp))

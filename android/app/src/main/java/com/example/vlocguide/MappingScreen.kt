@@ -35,7 +35,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -233,11 +235,13 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
         if (showInfo) {
             val infoModifier = if (landscape) {
                 Modifier.align(Alignment.TopStart)
-                    .padding(start = infoLeft, top = 56.dp, end = 12.dp)
+                    .statusBarsPadding()
+                    .padding(start = infoLeft, top = 64.dp, end = 12.dp)
                     .width(infoWidth)
                     .height(infoHeight)
             } else {
                 Modifier.align(Alignment.TopCenter)
+                    .statusBarsPadding()
                     .padding(start = 16.dp, top = 64.dp, end = 16.dp)
                     .width(hudWidth)
             }
@@ -318,7 +322,10 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
             val reviewModifier = if (landscape) {
                 Modifier.align(Alignment.CenterEnd).padding(16.dp).widthIn(max = 420.dp)
             } else {
-                Modifier.align(Alignment.BottomCenter).padding(16.dp).widthIn(max = 420.dp)
+                Modifier.align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(16.dp)
+                    .widthIn(max = 420.dp)
             }
             Column(
                 reviewModifier
@@ -348,7 +355,11 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
                 Modifier.align(Alignment.CenterEnd).padding(16.dp).widthIn(max = 320.dp),
             )
         } else {
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            Box(
+                Modifier.align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
+            ) {
                 MappingControls(controller, appVm, onOpenCases, Modifier.fillMaxWidth().padding(16.dp))
             }
         }

@@ -85,7 +85,7 @@ Home ─┬─ Mapping ── DONE → Cases
 ### 5.1 Home（`HomeScreen.kt`）
 - 竖屏：Center 列，标题 32sp + 副标题 + 两个 84dp 通栏 BigButton（开始建图 / 机位指导）+ 状态行。内边距 32dp、间距 20dp。
 - 横屏（高仅 ~360dp）：标题 22sp，两按钮**并排** `weight(1f)` 各 68dp 高，整页 `verticalScroll`，内边距 16dp、间距 10dp。
-- 设置齿轮 `TopEnd + statusBarsPadding + 8dp`；状态行显示 `health()` 结果：Mint「服务器已连接」/ 灰「未连接，可用已下载案例」。
+- 设置齿轮 `TopEnd + statusBarsPadding + 12dp`；状态行显示 `health()` 结果：Mint「服务器已连接」/ 灰「未连接，可用已下载案例」。
 
 ### 5.2 Mapping（`MappingScreen.kt`）
 - 预览 `Center`，`aspectRatio(横 16:9 / 竖 9:16, matchHeightConstraintsFirst=横屏)`，与 CameraX FILL_CENTER 一致。
@@ -109,7 +109,7 @@ Home ─┬─ Mapping ── DONE → Cases
 ### 5.3 Cases（`CasesScreen.kt`）
 - 四 Tab：`我的素材 / 已下载 / 素材库 / 下载历史`（选中青蓝字 + 下划线；默认 index=2）；列表内容支持左右滑动切换 Tab。
 - 竖屏：TopBar（返回 + 昵称）+ TabRow + 状态条 + 列表；列表区左右滑动切 Tab。
-- 横屏：左**竖栏 184dp**（返回+标题 20sp / 昵称 / 四个纵向 Tab，选中青蓝字加粗 + 青蓝 16% 底圆角 8dp）；右侧内容区；1dp 分隔；右侧筛选行加 `statusBarsPadding`，避免「全部 / 附近 500m」落入状态栏触摸区。
+- 横屏：左**竖栏 184dp**（返回+标题 20sp / 昵称 / 四个纵向 Tab，选中青蓝字加粗 + 青蓝 16% 底圆角 8dp）；右侧内容区；1dp 分隔；左右栏都加 `statusBarsPadding`，避免返回键和「全部 / 附近 500m」落入状态栏触摸区。
 - 列表头：[全部] [附近 500m] chips + 刷新 ⟳ + 当前坐标 `lat, lon ±30m`（灰 12sp）。
 - `CaseRow`：horiz 12dp；缩略图 **72dp** 圆角 8dp；文字区 `weight(1f)`；右侧操作列。
 - 操作规则：**点击案例区域进入指导**（未下载时先自动下载再进入）；不再有单独「指导」按钮。**我的素材**未下载显示「下载」、并有「删除」（同时删除服务器和本机）；**素材库**未下载显示「下载」；**已下载**显示「删除」（只清本机 map/ref/info）；**下载历史**显示「重新下载」。
@@ -306,7 +306,7 @@ cache/thumbs/<id>.jpg        未下载案例的列表缩略图（按需拉取）
 - 启动申请相机；进入建图/指导二次校验，未授权 Toast「需要相机权限」并重新申请。
 - 位置可选：拒绝仍可建图，只是不上报 GPS。
 - 旋转：用 `DisplayListener`（`rememberDisplayRotation`）在旋转时手动把 `targetRotation` 推给 CameraX，否则预览裁剪与叠加坐标会错位。
-- 横屏统一 `safeDrawing`（避左侧前摄挖孔与手势条）；竖屏用 `statusBarsPadding` / `navigationBarsPadding`。
+- 所有顶部栏和靠上按钮加 `statusBarsPadding`，底部按钮/列表加 `navigationBarsPadding`；横屏 Cases 左右栏都避开状态栏触摸区，Map/Guide 的浮层卡也相对状态栏下移，左侧继续用 48dp 起始内边距避开前摄挖孔。
 
 ---
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -43,7 +44,12 @@ fun SettingsScreen(appVm: AppViewModel, onBack: () -> Unit, onSaved: () -> Unit)
 
     Column(Modifier.fillMaxSize().background(Bg)) {
         VlocTopBar("设置", onBack)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Column(
+            Modifier.fillMaxSize()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+        ) {
             Text("网络", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             SwitchRow("通过中转网关访问", s.gatewayEnabled, "当前 demo 使用直连 REST") {
                 s = s.copy(gatewayEnabled = it)

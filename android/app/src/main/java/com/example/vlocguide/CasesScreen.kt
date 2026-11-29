@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -134,7 +135,10 @@ fun CasesScreen(
                 )
                 Box(Modifier.width(1.dp).fillMaxHeight().background(Line))
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().swipeTabs(tab, 4) { tab = it },
+                    Modifier.weight(1f).fillMaxHeight()
+                        .statusBarsPadding()
+                        .navigationBarsPadding()
+                        .swipeTabs(tab, 4) { tab = it },
                 ) {
                     if (tab == 3) {
                         HistoryHeader(history.size, onRefresh = { appVm.refreshHistory() })
@@ -156,7 +160,6 @@ fun CasesScreen(
                             onRefresh = { appVm.refresh(if (nearby) "nearby" else "all") },
                             serverOk = serverOk,
                             message = message,
-                            modifier = Modifier.statusBarsPadding(),
                         )
                         CasesList(
                             filtered = filtered,
@@ -192,7 +195,9 @@ fun CasesScreen(
                 }
                 CasesTabs(tab) { tab = it }
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().swipeTabs(tab, 4) { tab = it },
+                    Modifier.weight(1f).fillMaxWidth()
+                        .navigationBarsPadding()
+                        .swipeTabs(tab, 4) { tab = it },
                 ) {
                     if (tab == 3) {
                         HistoryHeader(history.size, onRefresh = { appVm.refreshHistory() })
@@ -290,7 +295,7 @@ private fun CasesSideRail(
     tab: Int,
     onTab: (Int) -> Unit,
 ) {
-    Column(Modifier.width(184.dp).fillMaxHeight().padding(12.dp)) {
+    Column(Modifier.width(184.dp).fillMaxHeight().statusBarsPadding().padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "←", color = TechText, fontSize = 22.sp,
@@ -348,9 +353,8 @@ private fun CasesFilters(
     onRefresh: () -> Unit,
     serverOk: Boolean,
     message: String,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxWidth().padding(top = 4.dp)) {
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
