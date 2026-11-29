@@ -9,6 +9,7 @@ import android.hardware.display.DisplayManager
 import android.os.Handler
 import android.os.Looper
 import android.view.Surface
+import android.widget.Toast
 import android.util.Size
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -95,6 +96,16 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
     val settings by appVm.settings.collectAsState()
     val captureAspect = if (settings.captureAspect == "16:9") "16:9" else "4:3"
     val captureRatio = if (captureAspect == "16:9") 16f / 9f else 4f / 3f
+    val canChangeAspect = controller.stage == MStage.REF || controller.stage == MStage.READY
+    val changeAspect: (String) -> Unit = { next ->
+        if (next != captureAspect) {
+            if (controller.stage == MStage.READY) {
+                controller.reset()
+                Toast.makeText(context, "画幅已切换，请重新拍摄参考照", Toast.LENGTH_SHORT).show()
+            }
+            appVm.setCaptureAspect(next)
+        }
+    }
 
     DisposableEffect(lifecycleOwner, hasPermission, captureAspect) {
         var provider: ProcessCameraProvider? = null
@@ -214,7 +225,14 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
             if (controller.stage == MStage.RECORDING) {
                 Text("已录 ${controller.frameCount} 帧 · ${controller.elapsedSec}s", color = Mint, fontSize = 14.sp)
             }
-            Text("画幅 ${captureAspect}", color = TechText, fontSize = 11.sp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text("画幅", color = TechText, fontSize = 11.sp)
+                AspectChip("4:3", captureAspect == "4:3", canChangeAspect) { changeAspect("4:3") }
+                AspectChip("16:9", captureAspect == "16:9", canChangeAspect) { changeAspect("16:9") }
+            }
             controller.error?.let { Text(it, color = Danger, fontSize = 12.sp) }
             controller.resultCase?.let { Text("案例: ${it.name}", color = Mint, fontSize = 12.sp) }
         }
@@ -226,6 +244,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
                     .widthIn(max = 420.dp),
             ) {
                 Text("${controller.frameCount} 帧 · ${controller.refWidth}×${controller.refHeight}", color = SubText, fontSize = 12.sp)
+                controller.error?.let { Text(it, color = Danger, fontSize = 12.sp) }
                 OutlinedTextField(
                     value = controller.name,
                     onValueChange = { if (it.length <= 40) controller.name = it },
@@ -233,8 +252,9 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { controller.reset() }) { Text("重拍/重录", color = SubText) }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TextButton(onClick = { controller.retryRecording() }) { Text("重录视频", color = SubText) }
+                    TextButton(onClick = { controller.reset() }) { Text("重拍参考", color = SubText) }
                     Button(
                         onClick = { controller.upload(appVm) },
                         colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
@@ -290,13 +310,30 @@ private fun MappingControls(controller: MappingController, appVm: AppViewModel, 
                 Button(onClick = onOpenCases) { Text("查看案例") }
                 TextButton(onClick = { controller.reset() }) { Text("再建一个", color = Accent) }
             }
-            MStage.ERROR -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = { controller.reset() }) { Text("重新开始") }
+            MStage.ERROR -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { controller.retryRecording() }) { Text("重录视频") }
+                TextButton(onClick = { controller.reset() }) { Text("重拍参考", color = SubText) }
                 TextButton(onClick = onOpenCases) { Text("返回案例", color = Accent) }
             }
             else -> Unit
         }
     }
+}
+
+@Composable
+private fun AspectChip(text: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selected) Accent else Card,
+            contentColor = if (selected) Color.Black else Color.White,
+            disabledContainerColor = if (selected) Accent.copy(alpha = 0.6f) else Card.copy(alpha = 0.6f),
+            disabledContentColor = if (selected) Color.Black.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.6f),
+        ),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 9.dp, vertical = 2.dp),
+        modifier = Modifier.height(28.dp),
+    ) { Text(text, fontSize = 11.sp) }
 }
 
 private class MappingController(private val context: Context) {
@@ -354,13 +391,22 @@ private class MappingController(private val context: Context) {
             MStage.ERROR -> error ?: "请重试"
         }
 
+    private fun clearFrames() {
+        recording = false
+        frames.clear()
+        framesDir.deleteRecursively()
+        framesDir.mkdirs()
+        frameCount = 0
+        elapsedSec = 0
+    }
+
     fun setDisplayRotation(degrees: Int) {
         if (degrees == displayRotationDegrees) return
         displayRotationDegrees = degrees
         if (recording && degrees != recRotation) {
-            error = "录制中不能转动手机，请保持竖屏/横屏"
-            recording = false
-            stage = MStage.ERROR
+            clearFrames()
+            error = "录制中不能转动手机；已保留参考照，请重新录制"
+            stage = MStage.READY
         }
     }
 
@@ -407,8 +453,8 @@ private class MappingController(private val context: Context) {
         recRotation = displayRotationDegrees
         if (refFile == null) return
         if (refRotation != recRotation) {
-            error = "参考照与录制方向不一致，请重拍参考照"
-            stage = MStage.ERROR
+            error = "参考照与当前持机方向不一致；请恢复方向后重新录制"
+            stage = MStage.READY
             return
         }
         frames.clear()
@@ -426,10 +472,23 @@ private class MappingController(private val context: Context) {
     fun stopRecording() {
         recording = false
         if (frames.size < 20) {
-            error = "录制太短：${frames.size} 帧，至少 20 帧"
-            stage = MStage.ERROR
+            clearFrames()
+            error = "录制太短：至少 20 帧；已保留参考照，请重新录制"
+            stage = MStage.READY
         } else {
+            error = null
             stage = MStage.REVIEW
+        }
+    }
+
+    fun retryRecording() {
+        clearFrames()
+        if (refFile == null) {
+            error = "没有参考照，请先拍摄参考照"
+            stage = MStage.REF
+        } else {
+            error = "已保留参考照，请重新录制"
+            stage = MStage.READY
         }
     }
 
@@ -453,8 +512,8 @@ private class MappingController(private val context: Context) {
     fun upload(appVm: AppViewModel) {
         val ref = refFile ?: return
         if (frames.size < 20) {
-            error = "帧数不足"
-            stage = MStage.ERROR
+            error = "帧数不足，请重新录制"
+            stage = MStage.REVIEW
             return
         }
         val zip = File(context.cacheDir, "frames.zip")
@@ -468,7 +527,7 @@ private class MappingController(private val context: Context) {
             }
         }.onFailure {
             error = "打包失败: ${it.message}"
-            stage = MStage.ERROR
+            stage = MStage.REVIEW
             return
         }
         stage = MStage.UPLOADING
@@ -485,7 +544,7 @@ private class MappingController(private val context: Context) {
                 stage = MStage.DONE
             } else {
                 error = err ?: "上传失败"
-                stage = MStage.ERROR
+                stage = MStage.REVIEW
             }
         }
     }

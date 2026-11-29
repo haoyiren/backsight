@@ -85,6 +85,8 @@ Home ─┬─ Mapping ── DONE → Cases
 - 预览 `Center`，`aspectRatio(横 16:9 / 竖 9:16, matchHeightConstraintsFirst=横屏)`，与 CameraX FILL_CENTER 一致。
 - 竖屏：顶部通栏 Column（TopBar + 信息卡），底部 BottomCenter 控件区 + `navigationBarsPadding` + 16dp。
 - 横屏：信息卡移到 `TopStart`（`widthIn(max=340dp)`、可滚动），操作区 `CenterEnd`，两者套 `safeDrawing` 避左侧前摄；REVIEW 参考图缩为 108×192dp 缩略图。
+- 拍摄页顶部直接提供 `4:3 / 16:9` 画幅快捷切换（REF/READY 可用），设置里也保留同一项。
+- 录制失败（帧数不足、录制中转动手机、参考/录制方向不一致）保留参考照并回到 READY；上传失败回到 REVIEW，可直接重试上传或选择重录视频，不需要重拍参考。
 - 五阶段与控件：
 
 | 阶段 | 卡片标题 | 控件 |
@@ -92,9 +94,9 @@ Home ─┬─ Mapping ── DONE → Cases
 | REF | 第 1 步：拍摄参考机位 | 快门 76dp；（已拍过）取消重拍 |
 | READY | 第 2 步：录制环境 | 录制键 76dp + 重拍参考 |
 | RECORDING | 录制中 Ns · M 帧 | 录制键内芯变 28dp 圆角方块=停止 |
-| REVIEW | 第 3 步：确认并上传 | 参考图 220dp → 名称输入框(40 字) → 重拍/重录 → 上传建图（N 帧） |
+| REVIEW | 第 3 步：确认并上传 | 参考图 → 名称输入框 → 重录视频 / 重拍参考 → 上传建图 |
 | UPLOADING | 上传中 X% | 进度条 + 按钮禁用 |
-| DONE / ERROR | 上传完成 / 出错了 | 再建一个 / 查看案例 / 重新开始 |
+| DONE / ERROR | 上传完成 / 出错了 | 再建一个 / 查看案例 / 重录视频 / 重拍参考 |
 
 ### 5.3 Cases（`CasesScreen.kt`）
 - 四 Tab：`我的素材 / 已下载 / 素材库 / 下载历史`（选中黄字 + 黄下划线；默认 index=2）。
@@ -120,7 +122,7 @@ Home ─┬─ Mapping ── DONE → Cases
 | --- | --- | --- |
 | 通过中转网关访问（algorithm=yiren） | 开关 | 开 |
 | 网关地址 / 服务器地址 | 输入框 | 见 §7 |
-| 建图画面比例 | 4:3 / 16:9 | 4:3 |
+| 建图画面比例 | 4:3 / 16:9（拍摄页可快速切换） | 4:3 |
 | 指导时叠加参考画面 | 开关 | 开 |
 | 特征图长边 | 448 / 512 / 640 / 800 | 640 |
 | 查询关键点上限 | 512 / 768 / 1024 | 0=用地图 header |

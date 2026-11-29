@@ -171,6 +171,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun setCaptureAspect(aspect: String) {
+        val current = _settings.value
+        if (current.captureAspect == aspect) return
+        val updated = current.copy(captureAspect = aspect)
+        AppSettings.save(getApplication(), updated)
+        _settings.value = updated
+        _message.value = "建图画幅已切换为 $aspect"
+    }
+
     fun saveSettings(s: AppSettings) {
         AppSettings.save(getApplication(), s)
         _settings.value = s.copy(revision = s.revision + 1)
