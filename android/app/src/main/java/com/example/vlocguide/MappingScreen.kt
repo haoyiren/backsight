@@ -59,6 +59,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -226,30 +227,45 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
                 .background(Panel, RoundedCornerShape(12.dp))
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) {
-                    Text(controller.title, color = Accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text(controller.hint, color = SubText, fontSize = 12.sp, maxLines = 2)
-                    if (controller.stage == MStage.RECORDING) {
-                        Text(
-                            "已录 ${controller.frameCount} 帧 · ${controller.elapsedSec}s",
-                            color = Mint, fontSize = 13.sp,
-                        )
-                    }
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        Text("画幅", color = TechText, fontSize = 11.sp)
-                        AspectChip("4:3", captureAspect == "4:3", canChangeAspect) { changeAspect("4:3") }
-                        AspectChip("16:9", captureAspect == "16:9", canChangeAspect) { changeAspect("16:9") }
-                    }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    controller.title,
+                    color = Accent,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Text("画幅", color = TechText, fontSize = 11.sp)
+                    AspectChip("4:3", captureAspect == "4:3", canChangeAspect) { changeAspect("4:3") }
+                    AspectChip("16:9", captureAspect == "16:9", canChangeAspect) { changeAspect("16:9") }
                 }
             }
-            controller.error?.let { Text(it, color = Danger, fontSize = 12.sp) }
-            controller.resultCase?.let { Text("案例: ${it.name}", color = Mint, fontSize = 12.sp) }
+            Text(
+                controller.hint,
+                color = SubText,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (controller.stage == MStage.RECORDING) {
+                Text(
+                    "已录 ${controller.frameCount} 帧 · ${controller.elapsedSec}s",
+                    color = Mint, fontSize = 13.sp, maxLines = 1,
+                )
+            }
+            controller.error?.let {
+                Text(it, color = Danger, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            controller.resultCase?.let {
+                Text("案例: ${it.name}", color = Mint, fontSize = 12.sp, maxLines = 1)
+            }
         }
 
         if (controller.stage == MStage.REVIEW) {
