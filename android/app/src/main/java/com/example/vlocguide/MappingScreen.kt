@@ -219,21 +219,34 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
 
         VlocTopBar("开始建图", onBack)
         Column(
-            Modifier.align(Alignment.TopCenter).padding(start = 16.dp, top = 64.dp, end = 16.dp)
-                .widthIn(max = 340.dp).background(Panel, RoundedCornerShape(12.dp)).padding(12.dp),
+            Modifier.align(Alignment.TopCenter)
+                .padding(start = 16.dp, top = 64.dp, end = 16.dp)
+                .widthIn(max = 520.dp)
+                .fillMaxWidth(0.94f)
+                .background(Panel, RoundedCornerShape(12.dp))
+                .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
-            Text(controller.title, color = Accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text(controller.hint, color = SubText, fontSize = 12.sp)
-            if (controller.stage == MStage.RECORDING) {
-                Text("已录 ${controller.frameCount} 帧 · ${controller.elapsedSec}s", color = Mint, fontSize = 14.sp)
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text("画幅", color = TechText, fontSize = 11.sp)
-                AspectChip("4:3", captureAspect == "4:3", canChangeAspect) { changeAspect("4:3") }
-                AspectChip("16:9", captureAspect == "16:9", canChangeAspect) { changeAspect("16:9") }
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f)) {
+                    Text(controller.title, color = Accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(controller.hint, color = SubText, fontSize = 12.sp, maxLines = 2)
+                    if (controller.stage == MStage.RECORDING) {
+                        Text(
+                            "已录 ${controller.frameCount} 帧 · ${controller.elapsedSec}s",
+                            color = Mint, fontSize = 13.sp,
+                        )
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Text("画幅", color = TechText, fontSize = 11.sp)
+                        AspectChip("4:3", captureAspect == "4:3", canChangeAspect) { changeAspect("4:3") }
+                        AspectChip("16:9", captureAspect == "16:9", canChangeAspect) { changeAspect("16:9") }
+                    }
+                }
             }
             controller.error?.let { Text(it, color = Danger, fontSize = 12.sp) }
             controller.resultCase?.let { Text("案例: ${it.name}", color = Mint, fontSize = 12.sp) }

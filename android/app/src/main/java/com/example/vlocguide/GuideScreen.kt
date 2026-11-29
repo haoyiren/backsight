@@ -334,7 +334,8 @@ private fun GuideScreen(
         Column(
             Modifier.align(Alignment.TopCenter)
                 .padding(top = 64.dp, start = 16.dp, end = 16.dp)
-                .widthIn(max = 360.dp),
+                .widthIn(max = 520.dp)
+                .fillMaxWidth(0.94f),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             InfoPanel(state)
@@ -399,15 +400,17 @@ private fun InfoPanel(state: GuideUiState) {
             trackColor = Color(0x33FFFFFF),
         )
         Spacer(Modifier.height(8.dp))
-        Text(
-            "匹配 ${state.matches} · 内点 ${state.inliers} · 误差 ${"%.2f".format(state.reproj)} px",
-            color = TechText, fontSize = 11.sp,
-        )
-        Text(
-            "距离 ${"%.3f".format(state.dist)} · 夹角 ${"%.1f".format(state.angle)}° · ${state.mode}" +
-                if (state.testMode) " · 测试图" else "",
-            color = TechText, fontSize = 11.sp,
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                "匹配 ${state.matches} · 内点 ${state.inliers} · 误差 ${"%.2f".format(state.reproj)} px",
+                color = TechText, fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f),
+            )
+            Text(
+                "距离 ${"%.3f".format(state.dist)} · 夹角 ${"%.1f".format(state.angle)}° · ${state.mode}" +
+                    if (state.testMode) " · 测图" else "",
+                color = TechText, fontSize = 11.sp, maxLines = 1,
+            )
+        }
     }
 }
 

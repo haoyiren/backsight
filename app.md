@@ -93,7 +93,7 @@ Home ─┬─ Mapping ── DONE → Cases
 - 横屏：信息卡移到 `TopStart`（`widthIn(max=340dp)`、可滚动），操作区 `CenterEnd`，两者套 `safeDrawing` 避左侧前摄；REVIEW 参考图缩为 108×192dp 缩略图。
 - 拍摄页顶部直接提供 `4:3 / 16:9` 画幅快捷切换（REF/READY 可用），设置里也保留同一项。
 - 录制失败（帧数不足、录制中转动手机、参考/录制方向不一致）保留参考照并回到 READY；上传失败回到 REVIEW，可直接重试上传或选择重录视频，不需要重拍参考。
-- 顶部信息卡居中显示（不再左上角），画幅快捷切换也在卡内。
+- 顶部信息卡居中显示（不再左上角），采用宽卡片布局；标题/提示在左，画幅切换在右，避免窄高。
 - 五阶段与控件：
 
 | 阶段 | 卡片标题 | 控件 |
@@ -116,7 +116,7 @@ Home ─┬─ Mapping ── DONE → Cases
 - 下载历史行：名称、owner、时间；统一显示「重新下载」；本地内容可在「已下载」中打开「指导」；案例已从服务器移除时显示「案例已失效」。
 
 ### 5.4 Guide（`GuideScreen.kt`）——核心页
-- 竖屏：TopBar；InfoPanel 移到顶部居中（引导语 22sp 粗 + 接近度进度条 + 技术行 11sp），方向不一致时提示框居中；中心预览 + Overlay；`BottomStart` 参考缩略图 84dp（点开 1.6×）、`BottomCenter` 快门 76dp（到达 84dp+Mint 边）、`BottomEnd` 重置 28dp；Toast `bottom 128dp`。
+- 竖屏：TopBar；InfoPanel 移到顶部居中并使用宽卡片（技术指标并排一行），方向不一致时提示框居中；中心预览 + Overlay；`BottomStart` 参考缩略图 84dp（点开 1.6×）、`BottomCenter` 快门 76dp（到达 84dp+Mint 边）、`BottomEnd` 重置 28dp；Toast `bottom 128dp`。
 - 横屏：左上块 `TopStart` `widthIn(max=380dp)`（返回+案例名 16sp + compact 信息卡，引导语 18sp）；左下缩略图 56dp；右中 `CenterEnd` 快门+重置 Column（间距 10dp）；Toast `bottom 16dp`；统一 `safeDrawing`。
 - Overlay：黄框（到达转 Mint）4dp 描边 + 中心 10dp 圆 + 连线；帧间指数缓动 `alpha = 1-exp(-dt*14)`；丢失 3 帧后 3/s 淡出，不冻结不回弹。
 - 方向不一致时：相机预览改为全屏 `FILL_CENTER` 并显示方向提示，避免横屏地图在竖屏下被装进横向容器产生大黑边。
