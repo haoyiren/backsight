@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,11 +41,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.abs
 import com.example.vlocguide.data.AppSettings
 import com.example.vlocguide.data.AppViewModel
 import com.example.vlocguide.data.Case
@@ -115,7 +118,9 @@ fun CasesScreen(
                     onTab = { tab = it },
                 )
                 Box(Modifier.width(1.dp).fillMaxHeight().background(Line))
-                Column(Modifier.weight(1f).fillMaxHeight()) {
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().swipeTabs(tab, 4) { tab = it },
+                ) {
                     if (tab == 3) {
                         HistoryHeader(history.size, onRefresh = { appVm.refreshHistory() })
                         HistoryList(
@@ -169,39 +174,43 @@ fun CasesScreen(
                     }
                 }
                 CasesTabs(tab) { tab = it }
-                if (tab == 3) {
-                    HistoryHeader(history.size, onRefresh = { appVm.refreshHistory() })
-                    HistoryList(
-                        history = history,
-                        repo = repo,
-                        thumbRev = thumbRev,
-                        appVm = appVm,
-                        downloading = downloading,
-                        onOpen = onOpenCase,
-                        onDownloadStart = { downloading = it },
-                        onDownloadDone = { downloading = null },
-                    )
-                } else {
-                    CasesFilters(
-                        nearby = nearby,
-                        onNearby = { nearby = it },
-                        settings = settings,
-                        onRefresh = { appVm.refresh(if (nearby) "nearby" else "all") },
-                        serverOk = serverOk,
-                        message = message,
-                    )
-                    CasesList(
-                        filtered = filtered,
-                        repo = repo,
-                        downloading = downloading,
-                        thumbRev = thumbRev,
-                        tab = tab,
-                        onOpen = onOpenCase,
-                        onDownloadStart = { downloading = it },
-                        onDownloadDone = { downloading = null },
-                        appVm = appVm,
-                        onDelete = { deleteCase = it },
-                    )
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().swipeTabs(tab, 4) { tab = it },
+                ) {
+                    if (tab == 3) {
+                        HistoryHeader(history.size, onRefresh = { appVm.refreshHistory() })
+                        HistoryList(
+                            history = history,
+                            repo = repo,
+                            thumbRev = thumbRev,
+                            appVm = appVm,
+                            downloading = downloading,
+                            onOpen = onOpenCase,
+                            onDownloadStart = { downloading = it },
+                            onDownloadDone = { downloading = null },
+                        )
+                    } else {
+                        CasesFilters(
+                            nearby = nearby,
+                            onNearby = { nearby = it },
+                            settings = settings,
+                            onRefresh = { appVm.refresh(if (nearby) "nearby" else "all") },
+                            serverOk = serverOk,
+                            message = message,
+                        )
+                        CasesList(
+                            filtered = filtered,
+                            repo = repo,
+                            downloading = downloading,
+                            thumbRev = thumbRev,
+                            tab = tab,
+                            onOpen = onOpenCase,
+                            onDownloadStart = { downloading = it },
+                            onDownloadDone = { downloading = null },
+                            appVm = appVm,
+                            onDelete = { deleteCase = it },
+                        )
+                    }
                 }
             }
         }
@@ -458,6 +467,27 @@ private fun HistoryList(
         }
     }
 }
+
+private fun Modifier.swipeTabs(current: Int, count: Int, onTab: (Int) -> Unit): Modifier =
+    pointerInput(current, count) {
+        var total = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { total = 0f },
+            onDragCancel = { total = 0f },
+            onHorizontalDrag = { change, dragAmount ->
+                change.consume()
+                total += dragAmount
+            },
+            onDragEnd = {
+                val threshold = 64.dp.toPx()
+                if (abs(total) > threshold) {
+                    if (total < 0 && current < count - 1) onTab(current + 1)
+                    if (total > 0 && current > 0) onTab(current - 1)
+                }
+                total = 0f
+            },
+        )
+    }
 
 @Composable
 private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {

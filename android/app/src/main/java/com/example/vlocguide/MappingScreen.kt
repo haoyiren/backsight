@@ -219,7 +219,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
 
         VlocTopBar("开始建图", onBack)
         Column(
-            Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 64.dp)
+            Modifier.align(Alignment.TopCenter).padding(start = 16.dp, top = 64.dp, end = 16.dp)
                 .widthIn(max = 340.dp).background(Panel, RoundedCornerShape(12.dp)).padding(12.dp),
         ) {
             Text(controller.title, color = Accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
