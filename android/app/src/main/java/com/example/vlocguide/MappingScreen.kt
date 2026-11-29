@@ -104,7 +104,7 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
     val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
     val hudWidth = (config.smallestScreenWidthDp - 32).coerceAtLeast(280).coerceAtMost(520).dp
     val infoLeft = 52.dp
-    val infoWidth = minOf(240.dp, (config.screenWidthDp * 0.36f).dp)
+    val infoWidth = minOf(190.dp, (config.screenWidthDp * 0.30f).dp)
     val infoHeight = minOf(280.dp, (config.screenHeightDp * 0.56f).dp)
     val captureAspect = if (settings.captureAspect == "16:9") "16:9" else "4:3"
     val captureRatio = if (captureAspect == "16:9") 16f / 9f else 4f / 3f
@@ -244,22 +244,22 @@ fun MappingScreen(appVm: AppViewModel, onBack: () -> Unit, onOpenCases: () -> Un
             Column(
                 infoModifier
                     .background(Panel, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = if (landscape) 12.dp else 14.dp, vertical = 10.dp),
             ) {
                 if (landscape) {
                     Text(
                         controller.title,
                         color = Accent,
-                        fontSize = 17.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         controller.hint,
                         color = SubText,
                         fontSize = 12.sp,
-                        maxLines = 2,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
                     )

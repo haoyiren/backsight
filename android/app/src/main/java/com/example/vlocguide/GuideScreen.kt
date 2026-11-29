@@ -180,7 +180,7 @@ private fun GuideScreen(
     val landscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
     val hudWidth = (config.smallestScreenWidthDp - 32).coerceAtLeast(280).coerceAtMost(520).dp
     val infoLeft = 52.dp
-    val infoWidth = minOf(240.dp, (config.screenWidthDp * 0.36f).dp)
+    val infoWidth = minOf(190.dp, (config.screenWidthDp * 0.30f).dp)
     val infoHeight = minOf(280.dp, (config.screenHeightDp * 0.56f).dp)
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
@@ -385,8 +385,8 @@ private fun GuideScreen(
                     contentDescription = "reference",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(16.dp)
+                        .align(Alignment.TopEnd)
+                        .padding(top = 44.dp, end = 16.dp)
                         .size(84.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(8.dp)),
@@ -423,7 +423,7 @@ private fun InfoPanel(
     Column(
         modifier.fillMaxWidth()
             .background(Panel, RoundedCornerShape(12.dp))
-            .padding(if (compact) 12.dp else 14.dp),
+            .padding(horizontal = if (compact) 10.dp else 14.dp, vertical = if (compact) 12.dp else 14.dp),
     ) {
         Text(
             state.status,
@@ -451,12 +451,12 @@ private fun InfoPanel(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     "匹配 ${state.matches} · 内点 ${state.inliers} · 误差 ${"%.2f".format(state.reproj)} px",
-                    color = TechText, fontSize = 10.sp, maxLines = 1,
+                    color = TechText, fontSize = 10.sp, maxLines = 2,
                 )
                 Text(
                     "距离 ${"%.3f".format(state.dist)} · 夹角 ${"%.1f".format(state.angle)}° · ${state.mode}" +
                         if (state.testMode) " · 测图" else "",
-                    color = TechText, fontSize = 10.sp, maxLines = 1,
+                    color = TechText, fontSize = 10.sp, maxLines = 2,
                 )
             }
         } else {
