@@ -104,7 +104,7 @@ Home ─┬─ Mapping ── DONE → Cases
 - `CaseRow`：horiz 12dp；缩略图 **72dp** 圆角 8dp；文字区 `weight(1f)`；右侧操作列。
 - 操作规则：**我的素材只显示「下载」**；**已下载显示「指导」+「删除」**（删除只清本机 map/ref/info）；**素材库显示下载/指导**；**下载历史**读取 `/api/downloads` 并合并本地 `download_history.json`，可再次下载或直接指导。
 - 昵称修改用居中 `AlertDialog`（标题「修改昵称」）。
-- 下载历史行：名称、owner、时间；本地已下载显示「指导」，否则显示「下载」；案例已从服务器移除时显示「案例已失效」。
+- 下载历史行：名称、owner、时间；统一显示「重新下载」；本地内容可在「已下载」中打开「指导」；案例已从服务器移除时显示「案例已失效」。
 
 ### 5.4 Guide（`GuideScreen.kt`）——核心页
 - 竖屏：TopBar；InfoPanel（引导语 22sp 粗 + 接近度进度条 + 技术行 11sp）；中心预览 + Overlay；`BottomStart` 参考缩略图 84dp（点开 1.6×）、`BottomCenter` 快门 76dp（到达 84dp+Mint 边）、`BottomEnd` 重置 28dp；Toast `bottom 128dp`。

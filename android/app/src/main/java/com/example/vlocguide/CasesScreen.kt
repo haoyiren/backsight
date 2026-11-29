@@ -114,6 +114,8 @@ fun CasesScreen(
                         HistoryHeader(history.size, onRefresh = { appVm.refreshHistory() })
                         HistoryList(
                             history = history,
+                            repo = repo,
+                            thumbRev = thumbRev,
                             appVm = appVm,
                             downloading = downloading,
                             onOpen = onOpenCase,
@@ -165,6 +167,8 @@ fun CasesScreen(
                     HistoryHeader(history.size, onRefresh = { appVm.refreshHistory() })
                     HistoryList(
                         history = history,
+                        repo = repo,
+                        thumbRev = thumbRev,
                         appVm = appVm,
                         downloading = downloading,
                         onOpen = onOpenCase,
@@ -376,6 +380,8 @@ private fun HistoryHeader(count: Int, onRefresh: () -> Unit) {
 @Composable
 private fun HistoryList(
     history: List<DownloadRecord>,
+    repo: CaseRepository,
+    thumbRev: Int,
     appVm: AppViewModel,
     downloading: String?,
     onOpen: (String) -> Unit,
@@ -398,11 +404,30 @@ private fun HistoryList(
         }
         items(history, key = { it.id }) { h ->
             val c = appVm.caseById(h.id)
+            val thumb = remember(h.id, c?.downloaded, thumbRev) {
+                val f = if (c != null) repo.thumbFor(c) else repo.cachedThumb(h.id).takeIf { it.exists() }
+                f?.let { BitmapFactory.decodeFile(it.path) }
+            }
             Row(
-                Modifier.fillMaxWidth().background(Card, RoundedCornerShape(12.dp)).padding(12.dp),
+                Modifier.fillMaxWidth().background(Card, RoundedCornerShape(12.dp)).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(Modifier.weight(1f)) {
+                Box(
+                    Modifier.size(72.dp).background(Color(0xFF333333), RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (thumb != null) {
+                        Image(
+                            bitmap = thumb.asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().background(Color.Black),
+                        )
+                    } else {
+                        Text(h.name.take(1), color = Accent, fontSize = 22.sp)
+                    }
+                }
+                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                     Text(h.name.ifBlank { h.id }, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     Text(
                         "${h.owner.ifBlank { "未知" }} · ${h.time.replace("T", " ").take(16)}",
@@ -413,11 +438,6 @@ private fun HistoryList(
                     downloading == h.id -> CircularProgressIndicator(
                         modifier = Modifier.size(24.dp), color = Accent, strokeWidth = 2.dp,
                     )
-                    c?.downloaded == true -> Button(
-                        onClick = { onOpen(h.id) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                    ) { Text("指导", fontSize = 12.sp) }
                     c != null -> Button(
                         onClick = {
                             onDownloadStart(h.id)
@@ -425,7 +445,7 @@ private fun HistoryList(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Card, contentColor = Mint),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                    ) { Text("下载", fontSize = 12.sp) }
+                    ) { Text("重新下载", fontSize = 12.sp) }
                     else -> Text("案例已失效", color = TechText, fontSize = 11.sp)
                 }
             }
