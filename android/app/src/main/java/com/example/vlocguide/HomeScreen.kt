@@ -42,9 +42,6 @@ fun HomeScreen(
     val serverOk by appVm.serverOk.collectAsState()
     BoxWithConstraints(Modifier.fillMaxSize().background(Bg)) {
         val landscape = maxWidth > maxHeight
-        TextButton(onClick = onSettings, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)) {
-            Text("⚙ 设置", color = Accent, fontSize = 14.sp)
-        }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(if (landscape) 16.dp else 32.dp),
@@ -67,6 +64,12 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(if (landscape) 10.dp else 20.dp))
             StatusLine(if (serverOk) "服务器已连接" else "未连接，可用已下载案例", serverOk)
+        }
+        TextButton(
+            onClick = onSettings,
+            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+        ) {
+            Text("⚙ 设置", color = Accent, fontSize = 14.sp)
         }
     }
 }
