@@ -72,6 +72,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
@@ -289,11 +290,19 @@ private fun GuideScreen(
     }
 
     val orientationMismatch = state.status.contains("横过来") || state.status.contains("竖起来")
+    LaunchedEffect(orientationMismatch) {
+        previewView.scaleType = if (orientationMismatch) {
+            PreviewView.ScaleType.FILL_CENTER
+        } else {
+            PreviewView.ScaleType.FIT_CENTER
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize().background(Bg)) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val availableAspect = maxWidth / maxHeight
             val boxMod = when {
+                orientationMismatch -> Modifier.fillMaxSize()
                 availableAspect > state.mapAspect -> Modifier.fillMaxHeight().aspectRatio(state.mapAspect)
                 else -> Modifier.fillMaxWidth().aspectRatio(state.mapAspect)
             }
@@ -302,103 +311,107 @@ private fun GuideScreen(
                     state.testMode && state.testBitmap != null -> Image(
                         bitmap = state.testBitmap.asImageBitmap(),
                         contentDescription = "test query",
-                        contentScale = ContentScale.Fit,
+                        contentScale = if (orientationMismatch) ContentScale.Crop else ContentScale.Fit,
                         modifier = Modifier.fillMaxSize(),
                     )
                     hasPermission -> AndroidView(
                         factory = { previewView },
                         modifier = Modifier.fillMaxSize(),
                     )
-                    else -> PermissionPanel(onRequestPermission)
+                    !orientationMismatch -> PermissionPanel(onRequestPermission)
                 }
-                state.ghostBitmap?.let {
-                    Image(
-                        bitmap = it.asImageBitmap(),
-                        contentDescription = "ghost",
-                        contentScale = ContentScale.FillBounds,
-                        modifier = Modifier.fillMaxSize().alpha(state.ghostAlpha / 255f),
+                if (!orientationMismatch) {
+                    state.ghostBitmap?.let {
+                        Image(
+                            bitmap = it.asImageBitmap(),
+                            contentDescription = "ghost",
+                            contentScale = ContentScale.FillBounds,
+                            modifier = Modifier.fillMaxSize().alpha(state.ghostAlpha / 255f),
+                        )
+                    }
+                    GuideOverlay(state, Modifier.fillMaxSize())
+                }
+            }
+        }
+
+        if (!orientationMismatch) {
+            Row(
+                Modifier.align(Alignment.TopStart).padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onBack) { Text("← 返回", color = Accent) }
+                Text(state.mapName.ifBlank { "Backsight" }, color = SubText, fontSize = 13.sp)
+            }
+
+            val infoModifier = if (landscape) {
+                Modifier.align(Alignment.TopStart)
+                    .padding(start = infoLeft, top = 56.dp, end = 12.dp)
+                    .width(infoWidth)
+                    .height(infoHeight)
+            } else {
+                Modifier.align(Alignment.TopCenter)
+                    .padding(top = 64.dp, start = 16.dp, end = 16.dp)
+                    .width(hudWidth)
+            }
+            Column(infoModifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                InfoPanel(
+                    state,
+                    compact = landscape,
+                    modifier = if (landscape) Modifier.fillMaxSize() else Modifier,
+                )
+            }
+
+            if (landscape) {
+                Box(
+                    Modifier.align(Alignment.CenterEnd)
+                        .padding(end = 16.dp)
+                        .width(84.dp)
+                        .height(240.dp),
+                ) {
+                    Shutter(state, vm, Modifier.align(Alignment.Center))
+                    Controls(
+                        state, vm,
+                        Modifier.align(Alignment.Center).offset(y = 88.dp),
                     )
                 }
-                GuideOverlay(state, Modifier.fillMaxSize())
+                state.refBitmap?.let { bmp ->
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = "reference",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 44.dp, end = 16.dp)
+                            .size(84.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(8.dp)),
+                    )
+                }
+            } else {
+                Controls(state, vm, Modifier.align(Alignment.BottomStart).padding(16.dp))
+                Shutter(state, vm, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
+                state.refBitmap?.let { bmp ->
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = "reference",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(16.dp)
+                            .size(84.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(8.dp)),
+                    )
+                }
             }
+            if (state.loading) LoadingOverlay()
+            state.error?.let { ErrorOverlay(it) }
         }
-
-        Row(
-            Modifier.align(Alignment.TopStart).padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = onBack) { Text("← 返回", color = Accent) }
-            Text(state.mapName.ifBlank { "Backsight" }, color = SubText, fontSize = 13.sp)
-        }
-
-        val infoModifier = if (landscape) {
-            Modifier.align(Alignment.TopStart)
-                .padding(start = infoLeft, top = 56.dp, end = 12.dp)
-                .width(infoWidth)
-                .height(infoHeight)
-        } else {
-            Modifier.align(Alignment.TopCenter)
-                .padding(top = 64.dp, start = 16.dp, end = 16.dp)
-                .width(hudWidth)
-        }
-        Column(infoModifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            InfoPanel(
-                state,
-                compact = landscape,
-                modifier = if (landscape) Modifier.fillMaxSize() else Modifier,
-            )
-        }
-
-        if (landscape) {
-            Box(
-                Modifier.align(Alignment.CenterEnd)
-                    .padding(end = 16.dp)
-                    .width(84.dp)
-                    .height(240.dp),
-            ) {
-                Shutter(state, vm, Modifier.align(Alignment.Center))
-                Controls(
-                    state, vm,
-                    Modifier.align(Alignment.Center).offset(y = 88.dp),
-                )
-            }
-            state.refBitmap?.let { bmp ->
-                Image(
-                    bitmap = bmp.asImageBitmap(),
-                    contentDescription = "reference",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 44.dp, end = 16.dp)
-                        .size(84.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(8.dp)),
-                )
-            }
-        } else {
-            Controls(state, vm, Modifier.align(Alignment.BottomStart).padding(16.dp))
-            Shutter(state, vm, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
-            state.refBitmap?.let { bmp ->
-                Image(
-                    bitmap = bmp.asImageBitmap(),
-                    contentDescription = "reference",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(16.dp)
-                        .size(84.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(8.dp)),
-                )
-            }
-        }
-        if (state.loading) LoadingOverlay()
-        state.error?.let { ErrorOverlay(it) }
 
         if (orientationMismatch) {
             Box(
                 Modifier.fillMaxSize()
-                    .background(Color.Black)
+                    .background(Color.Black.copy(alpha = 0.45f))
                     .pointerInput(Unit) {
                         awaitPointerEventScope {
                             while (true) {
@@ -410,9 +423,12 @@ private fun GuideScreen(
             ) {
                 Text(
                     state.status,
-                    color = Color.White,
-                    fontSize = 26.sp,
+                    color = Accent,
+                    fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(24.dp),
                 )
             }
         }
