@@ -8,7 +8,6 @@ backsight/
 ├── app.md                     # Android 复刻指南
 ├── LICENSE / NOTICE
 ├── .github/workflows/          # CI + debug APK release
-├── docs/images/               # README 截图
 ├── pyproject.toml             # Python 包与依赖
 ├── requirements.txt
 ├── environment.yml
