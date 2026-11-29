@@ -275,13 +275,25 @@ private fun GuideScreen(
         }
     }
 
+    val orientationMismatch = state.status.contains("横过来") || state.status.contains("竖起来")
+    LaunchedEffect(orientationMismatch) {
+        previewView.scaleType = if (orientationMismatch) {
+            PreviewView.ScaleType.FILL_CENTER
+        } else {
+            PreviewView.ScaleType.FIT_CENTER
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val availableAspect = maxWidth / maxHeight
-            val boxMod = if (availableAspect > state.mapAspect) {
-                Modifier.fillMaxHeight().aspectRatio(state.mapAspect)
-            } else {
-                Modifier.fillMaxWidth().aspectRatio(state.mapAspect)
+            val boxMod = when {
+                // When the phone is held the wrong way, do not letterbox a
+                // landscape map into a portrait screen. Show the camera full
+                // bleed and let the orientation hint do the work.
+                orientationMismatch -> Modifier.fillMaxSize()
+                availableAspect > state.mapAspect -> Modifier.fillMaxHeight().aspectRatio(state.mapAspect)
+                else -> Modifier.fillMaxWidth().aspectRatio(state.mapAspect)
             }
             Box(boxMod) {
                 when {

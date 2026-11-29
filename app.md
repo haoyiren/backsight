@@ -110,6 +110,7 @@ Home ─┬─ Mapping ── DONE → Cases
 - 竖屏：TopBar；InfoPanel（引导语 22sp 粗 + 接近度进度条 + 技术行 11sp）；中心预览 + Overlay；`BottomStart` 参考缩略图 84dp（点开 1.6×）、`BottomCenter` 快门 76dp（到达 84dp+Mint 边）、`BottomEnd` 重置 28dp；Toast `bottom 128dp`。
 - 横屏：左上块 `TopStart` `widthIn(max=380dp)`（返回+案例名 16sp + compact 信息卡，引导语 18sp）；左下缩略图 56dp；右中 `CenterEnd` 快门+重置 Column（间距 10dp）；Toast `bottom 16dp`；统一 `safeDrawing`。
 - Overlay：黄框（到达转 Mint）4dp 描边 + 中心 10dp 圆 + 连线；帧间指数缓动 `alpha = 1-exp(-dt*14)`；丢失 3 帧后 3/s 淡出，不冻结不回弹。
+- 方向不一致时：相机预览改为全屏 `FILL_CENTER` 并显示方向提示，避免横屏地图在竖屏下被装进横向容器产生大黑边。
 - Ghost（参考画面透视叠加）：默认开，alpha 110；到达后降到 45。设置可关。
 
 ### 5.5 Settings（`HomeScreen.kt`）
