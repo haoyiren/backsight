@@ -60,8 +60,8 @@ python -m vloc.server.app
 
 # Android
 cd android
-export JAVA_HOME=/home/hyr/miniconda3/envs/android
-export ANDROID_HOME=/home/hyr/Android/Sdk
+export JAVA_HOME=/path/to/jdk-21
+export ANDROID_HOME=/path/to/Android/Sdk
 ./gradlew :app:assembleDebug
 adb reverse tcp:6666 tcp:6666
 ```

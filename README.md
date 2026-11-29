@@ -16,7 +16,7 @@
 
 ### 手机
 
-1. 打开 [Releases](../../releases/latest)，下载最新的 `backsight-*.apk`
+1. 打开 [Releases](../../releases)，下载最新的 `backsight-*.apk`
 2. 安装并允许 **相机**、**定位** 权限
 3. 打开 App
 
