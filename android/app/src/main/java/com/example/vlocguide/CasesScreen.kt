@@ -86,6 +86,19 @@ fun CasesScreen(
     var downloading by remember { mutableStateOf<String?>(null) }
     var deleteCase by remember { mutableStateOf<Case?>(null) }
     var nicknameDialog by remember { mutableStateOf(false) }
+    val openCaseOrDownload: (Case) -> Unit = { c ->
+        if (downloading == null) {
+            if (c.downloaded) {
+                onOpenCase(c.id)
+            } else {
+                downloading = c.id
+                appVm.download(c) { ok ->
+                    downloading = null
+                    if (ok) onOpenCase(c.id)
+                }
+            }
+        }
+    }
 
     LaunchedEffect(tab, nearby) {
         when {
@@ -129,7 +142,7 @@ fun CasesScreen(
                             thumbRev = thumbRev,
                             appVm = appVm,
                             downloading = downloading,
-                            onOpen = onOpenCase,
+                            onCaseClick = openCaseOrDownload,
                             onDownloadStart = { downloading = it },
                             onDownloadDone = { downloading = null },
                         )
@@ -148,7 +161,7 @@ fun CasesScreen(
                             downloading = downloading,
                             thumbRev = thumbRev,
                             tab = tab,
-                            onOpen = onOpenCase,
+                            onCaseClick = openCaseOrDownload,
                             onDownloadStart = { downloading = it },
                             onDownloadDone = { downloading = null },
                             appVm = appVm,
@@ -185,7 +198,7 @@ fun CasesScreen(
                             thumbRev = thumbRev,
                             appVm = appVm,
                             downloading = downloading,
-                            onOpen = onOpenCase,
+                            onCaseClick = openCaseOrDownload,
                             onDownloadStart = { downloading = it },
                             onDownloadDone = { downloading = null },
                         )
@@ -204,7 +217,7 @@ fun CasesScreen(
                             downloading = downloading,
                             thumbRev = thumbRev,
                             tab = tab,
-                            onOpen = onOpenCase,
+                            onCaseClick = openCaseOrDownload,
                             onDownloadStart = { downloading = it },
                             onDownloadDone = { downloading = null },
                             appVm = appVm,
@@ -349,7 +362,7 @@ private fun CasesList(
     downloading: String?,
     thumbRev: Int,
     tab: Int,
-    onOpen: (String) -> Unit,
+    onCaseClick: (Case) -> Unit,
     onDownloadStart: (String) -> Unit,
     onDownloadDone: () -> Unit,
     appVm: AppViewModel,
@@ -366,7 +379,7 @@ private fun CasesList(
                 downloading = downloading == c.id,
                 thumbRev = thumbRev,
                 tab = tab,
-                onOpen = { onOpen(c.id) },
+                onCaseClick = { onCaseClick(c) },
                 onDownload = {
                     onDownloadStart(c.id)
                     appVm.download(c) { onDownloadDone() }
@@ -399,7 +412,7 @@ private fun HistoryList(
     thumbRev: Int,
     appVm: AppViewModel,
     downloading: String?,
-    onOpen: (String) -> Unit,
+    onCaseClick: (Case) -> Unit,
     onDownloadStart: (String) -> Unit,
     onDownloadDone: () -> Unit,
 ) {
@@ -424,7 +437,10 @@ private fun HistoryList(
                 f?.let { BitmapFactory.decodeFile(it.path) }
             }
             Row(
-                Modifier.fillMaxWidth().background(Card, RoundedCornerShape(12.dp)).padding(10.dp),
+                Modifier.fillMaxWidth()
+                    .background(Card, RoundedCornerShape(12.dp))
+                    .clickable(enabled = c != null) { c?.let(onCaseClick) }
+                    .padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
@@ -509,7 +525,7 @@ private fun CaseRow(
     downloading: Boolean,
     thumbRev: Int,
     tab: Int,
-    onOpen: () -> Unit,
+    onCaseClick: () -> Unit,
     onDownload: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -517,7 +533,10 @@ private fun CaseRow(
         repo.thumbFor(c)?.let { BitmapFactory.decodeFile(it.path) }
     }
     Row(
-        Modifier.fillMaxWidth().background(Card, RoundedCornerShape(12.dp)).padding(10.dp),
+        Modifier.fillMaxWidth()
+            .background(Card, RoundedCornerShape(12.dp))
+            .clickable(onClick = onCaseClick)
+            .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -560,17 +579,7 @@ private fun CaseRow(
                 downloading -> CircularProgressIndicator(
                     modifier = Modifier.size(24.dp), color = Accent, strokeWidth = 2.dp,
                 )
-                tab == 0 -> Button(
-                    onClick = onDownload,
-                    colors = ButtonDefaults.buttonColors(containerColor = Card, contentColor = Mint),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                ) { Text("下载", fontSize = 12.sp) }
-                c.downloaded -> Button(
-                    onClick = onOpen,
-                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                ) { Text("指导", fontSize = 12.sp) }
-                else -> Button(
+                !c.downloaded -> Button(
                     onClick = onDownload,
                     colors = ButtonDefaults.buttonColors(containerColor = Card, contentColor = Mint),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),

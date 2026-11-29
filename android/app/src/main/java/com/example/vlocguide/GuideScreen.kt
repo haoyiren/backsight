@@ -421,14 +421,13 @@ private fun Controls(state: GuideUiState, vm: GuideViewModel, modifier: Modifier
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        Button(
-            onClick = { if (state.testMode) vm.setCameraMode() else vm.runTestImage() },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = if (state.testMode) Card else Accent,
-                contentColor = if (state.testMode) Color.White else OnAccent,
-            ),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-        ) { Text(if (state.testMode) "回到相机" else "测试图", fontSize = 12.sp) }
+        if (state.testMode) {
+            Button(
+                onClick = { vm.setCameraMode() },
+                colors = ButtonDefaults.buttonColors(containerColor = Card, contentColor = Color.White),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+            ) { Text("回到相机", fontSize = 12.sp) }
+        }
         OutlinedButton(
             onClick = { vm.reset() },
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
